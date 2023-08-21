@@ -3,7 +3,7 @@
     internal class Game
     {
         public Inning inning;
-        readonly Score score;
+        public readonly Score score;
         public int inningNum;
         public bool topInning;
         public List<Runner> runners;
@@ -41,6 +41,7 @@
             Console.WriteLine("Game Over");
             Console.WriteLine("Home Team: " + score.homeScore);
             Console.WriteLine("Away Team: " + score.awayScore);
+            Console.WriteLine((score.homeScore > score.awayScore) ? "Home Team Wins" : "Away Team Wins");
         }
     }
 }

@@ -1,21 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace baseballSimCS1
+﻿namespace baseballSimCS1
 {
     internal class Hit
     {
-        Runner runner;
-        Game gameContext;
-        public Hit(HitType type, Game game) 
+        public Hit(HitType type, Game game, Count count) 
         {
-            runner = new Runner(type);
-            gameContext = game;
-
-
+            _ = new Runner(type, game);
+            count.ClearCount();
         }
         public enum HitType
         {
@@ -24,5 +14,13 @@ namespace baseballSimCS1
             TRIPLE,
             HOMERUN
         }
+
+        public static Dictionary<HitType, int> hitTypeDict = new()
+        {
+            {HitType.SINGLE, 1},
+            {HitType.DOUBLE, 2},
+            {HitType.TRIPLE, 3},
+            {HitType.HOMERUN, 4}
+        };
     }
 }

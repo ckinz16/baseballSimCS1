@@ -4,19 +4,20 @@
     {
         readonly private Random rand = new();
         readonly private int swingPct = 5;
-        readonly private int hitPct = 4;
+        readonly private int hitPct = 5;
         readonly private int strikePct = 5;
 
-        readonly Game gameContext;
+        readonly Game game;
         readonly Count count;
         readonly List<Pitch> pitches;
 
         public AtBat(Game game)
         {
-            gameContext = game;
+            this.game = game;
             count = new Count();
             pitches = new List<Pitch>();
         }
+
 
         public void Pitch()
         {
@@ -30,8 +31,7 @@
                     {
                         //they got a hit
                         Console.WriteLine("Got a hit!!!");
-                        Hit hit = new(Hit.HitType.SINGLE, gameContext);
-                        count.ClearCount();
+                        _ = new Hit(Hit.HitType.SINGLE, game, count);
                         break;
                     }
                     else
@@ -39,10 +39,10 @@
                         //they got out
                         Console.WriteLine("You're out!!");
                         count.ClearCount();
-                        gameContext.inning.outs++;
-                        if (gameContext.inning.outs == 3)
+                        game.inning.outs++;
+                        if (game.inning.outs == 3)
                         {
-                            gameContext.inning = new Inning(gameContext);
+                            game.inning = new Inning(game);
                         }
                         break;
                     }
@@ -58,10 +58,10 @@
                         {
                             Console.WriteLine("Strikeout");
                             count.ClearCount();
-                            gameContext.inning.outs++;
-                            if (gameContext.inning.outs == 3)
+                            game.inning.outs++;
+                            if (game.inning.outs == 3)
                             {
-                                gameContext.inning = new Inning(gameContext);
+                                game.inning = new Inning(game);
                             }
                             break;
                         }

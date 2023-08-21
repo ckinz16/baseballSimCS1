@@ -1,4 +1,4 @@
 ﻿using baseballSimCS1;
 
-Game game = new Game();
+Game game = new();
 game.PlayBall();
