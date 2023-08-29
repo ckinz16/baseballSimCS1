@@ -3,8 +3,8 @@
     internal class AtBat
     {
         readonly private Random rand = new();
-        readonly private int swingPct = 5;
-        readonly private int hitPct = 5;
+        readonly private int swingPct = 4;
+        readonly private int hitPct = 4;
         readonly private int strikePct = 5;
 
         readonly Game game;
@@ -16,6 +16,8 @@
             this.game = game;
             count = new Count();
             pitches = new List<Pitch>();
+            Console.WriteLine("new ab");
+            Console.WriteLine($"{this.game.runners.Count()} runners on base");
         }
 
 
@@ -30,20 +32,13 @@
                     if (IsHit())
                     {
                         //they got a hit
-                        Console.WriteLine("Got a hit!!!");
                         _ = new Hit(Hit.HitType.SINGLE, game, count);
                         break;
                     }
                     else
                     {
                         //they got out
-                        Console.WriteLine("You're out!!");
-                        count.ClearCount();
-                        game.inning.outs++;
-                        if (game.inning.outs == 3)
-                        {
-                            game.inning = new Inning(game);
-                        }
+                        _ = new Out(game, count);
                         break;
                     }
                 }
@@ -53,34 +48,16 @@
                     if (IsCalledStrike())
                     {
                         // called strike
-                        count.AddStrike();
-                        if (count.strikes == 3)
-                        {
-                            Console.WriteLine("Strikeout");
-                            count.ClearCount();
-                            game.inning.outs++;
-                            if (game.inning.outs == 3)
-                            {
-                                game.inning = new Inning(game);
-                            }
-                            break;
-                        }
+                        _ = new Strike(game, count);
                     }
                     else
                     {
                         // ball
-                        count.AddBall();
-                        if (count.balls == 4)
-                        {
-                            Console.WriteLine("Ball four");
-                            count.ClearCount();
-                            break;
-                        }
+                        _ = new Ball(game, count);
                     }
                 }
 
             }
-
         }
 
         public bool IsSwing()

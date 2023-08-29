@@ -4,23 +4,25 @@
     {
         public Inning inning;
         public readonly Score score;
-        public int inningNum;
+        public int inningNum = 0;
         public bool topInning;
         public List<Runner> runners;
+        public List<Result> results;
+        public AtBat ab;
 
         public Game()
         {
             score = new();
-            inningNum = 0;
             inning = new Inning(this);
             runners = new();
+            results = new();
+            ab = new(this);
         }
 
         public void PlayBall() 
         {
             while (true)
             {
-                AtBat ab = new(this);
                 ab.Pitch();
 
                 if (GameIsOver())
@@ -33,7 +35,7 @@
 
         public bool GameIsOver()
         {
-            return (inningNum == 10);
+            return inningNum == 10;
         }
 
         public void EndGame()

@@ -3,27 +3,35 @@
     internal class Runner
     {
         public int baseNum = 0;
-        public Runner(Hit.HitType hitType, Game gameContext)
+        public Runner(Hit.HitType hitType, Game game)
         {
-            gameContext.runners.Add(this);
+            game.runners.Add(this);
+            List<Runner> runnersToRemove = new();
 
-            foreach (Runner runner in gameContext.runners)
+            foreach (Runner runner in game.runners)
             {
-                runner.baseNum += Hit.hitTypeDict[hitType];
+                runner.baseNum += Hit.hitTypeToNumBasesDict[hitType];
 
                 if (runner.baseNum >= 4)
                 {
-                    if (gameContext.topInning)
+                    if (game.topInning)
                     {
-                        gameContext.score.awayScore++;
+                        game.score.awayScore++;
                     } 
                     else 
                     { 
-                        gameContext.score.homeScore++;
+                        game.score.homeScore++;
                     }
+                    runnersToRemove.Add(runner);
                 }
             }
 
+            foreach (Runner runner in runnersToRemove)
+            {
+                game.runners.Remove(runner);
+            }
+
+            game.ab = new AtBat(game);
         }
     }
 }
