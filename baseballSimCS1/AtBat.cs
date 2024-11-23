@@ -13,7 +13,7 @@
             count = new Count();
             Console.WriteLine("new ab");
             Console.WriteLine($"{this.game.runners.Count} runners on base");
-            batter = getBatter();
+            batter = GetBatter();
         }
 
 
@@ -56,7 +56,7 @@
             }
         }
 
-        private Batter getBatter()
+        private Batter GetBatter()
         {
             Lineup lu = game.topInning ? game.awayTeam : game.homeTeam;
             lu.batterNum++;
