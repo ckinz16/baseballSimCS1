@@ -16,11 +16,11 @@
                 {
                     if (game.topInning)
                     {
-                        game.score.awayScore++;
+                        Score.awayScore++;
                     } 
                     else 
                     { 
-                        game.score.homeScore++;
+                        Score.homeScore++;
                     }
                     runnersToRemove.Add(runner);
                 }

@@ -2,10 +2,29 @@ namespace baseballSimCS1
 {
     internal class Lineup
     {
-        bool homeLineup;
-        bool awayLineup;
+        public readonly bool homeTeam;
+        public readonly bool awayTeam;
+        public readonly List<Batter> batters;
+        private readonly Pitcher pitcher;
+        public int batterNum;
 
-        Batter[] batters = new Batter[9];
-        Pitcher pitcher = new();
+        public Lineup(bool homeTeam)
+        {
+            this.homeTeam = homeTeam;
+            awayTeam = !homeTeam;
+            batters = new();
+            pitcher = new();
+            batterNum = 0;
+        }
+
+        public Lineup getDefault()
+        {
+            for (int i = 1; i <= 9; i++)
+            {
+                batters.Add(new Batter(i));
+            }
+
+            return this;
+        }
     }
 }

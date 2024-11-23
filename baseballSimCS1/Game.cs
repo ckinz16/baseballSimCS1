@@ -3,19 +3,21 @@
     internal class Game
     {
         public Inning inning;
-        public readonly Score score;
         public int inningNum = 0;
         public bool topInning;
         public List<Runner> runners;
         public List<Result> results;
         public AtBat ab;
+        public Lineup homeTeam;
+        public Lineup awayTeam;
 
         public Game()
         {
-            score = new();
-            inning = new Inning(this);
+            inning = new(this);
             runners = new();
             results = new();
+            homeTeam = new Lineup(true).getDefault();
+            awayTeam = new Lineup(false).getDefault();
             ab = new(this);
         }
 
@@ -23,6 +25,8 @@
         {
             while (true)
             {
+                // All game logic happens here
+                // This instance of ab is reset upon new at bats
                 ab.Pitch();
 
                 if (GameIsOver())
@@ -35,15 +39,18 @@
 
         public bool GameIsOver()
         {
-            return inningNum == 10;
+            return inningNum >= 9 && !topInning && Score.homeScore > Score.awayScore;
+            //todo 
+            //check these values to see why it's not working
         }
 
         public void EndGame()
         {
             Console.WriteLine("Game Over");
-            Console.WriteLine("Home Team: " + score.homeScore);
-            Console.WriteLine("Away Team: " + score.awayScore);
-            Console.WriteLine((score.homeScore > score.awayScore) ? "Home Team Wins" : "Away Team Wins");
+            Console.WriteLine("inning num " + inningNum + " top? = " + topInning);
+            Console.WriteLine("Home Team: " + Score.homeScore);
+            Console.WriteLine("Away Team: " + Score.awayScore);
+            Console.WriteLine((Score.homeScore > Score.awayScore) ? "Home Team Wins" : "Away Team Wins");
         }
     }
 }

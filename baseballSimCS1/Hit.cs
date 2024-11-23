@@ -2,12 +2,17 @@
 {
     internal class Hit
     {
-        public Hit(HitType type, Game game, Count count) 
+        public Hit(Game game, Count count)
         {
-            Console.WriteLine($"Got a {type}");
+            HitType type = getHitType();
             _ = new Runner(type, game);
             count.ClearCount();
             createResult(game, type);
+        }
+
+        private HitType getHitType()
+        {
+            return HitType.SINGLE;
         }
         public enum HitType
         {

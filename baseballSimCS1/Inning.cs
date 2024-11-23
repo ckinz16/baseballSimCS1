@@ -23,11 +23,11 @@ namespace baseballSimCS1
             // Clear the bases
             game.runners = new();
 
-            string inningStr = (game.topInning) ? "Top of the " : "Bottom of the ";
-            Console.WriteLine(inningStr + inningDict[game.inningNum]);
+            string inningStr = game.topInning ? "Top of the " : "Bottom of the " + inningStrDict[game.inningNum] + " | SCORE is " + Score.awayScore + "-" + Score.homeScore;
+            Console.WriteLine(inningStr);
         }
 
-        public static Dictionary<int, String> inningDict = new()
+        public static Dictionary<int, String> inningStrDict = new()
         {
             { 1, "first" },
             { 2, "second" },

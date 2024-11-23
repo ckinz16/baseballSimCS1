@@ -2,22 +2,18 @@
 {
     internal class AtBat
     {
-        readonly private Random rand = new();
-        readonly private int swingPct = 4;
-        readonly private int hitPct = 4;
-        readonly private int strikePct = 5;
+        private readonly Batter batter;
 
         readonly Game game;
         readonly Count count;
-        readonly List<Pitch> pitches;
 
         public AtBat(Game game)
         {
             this.game = game;
             count = new Count();
-            pitches = new List<Pitch>();
             Console.WriteLine("new ab");
-            Console.WriteLine($"{this.game.runners.Count()} runners on base");
+            Console.WriteLine($"{this.game.runners.Count} runners on base");
+            batter = getBatter();
         }
 
 
@@ -26,13 +22,13 @@
             while (true)
             {
                 // check if batter swung
-                if (IsSwing())
+                if (Probability.IsSwing())
                 {
                     // if they swung, check if they got a hit
-                    if (IsHit())
+                    if (Probability.IsHit())
                     {
                         //they got a hit
-                        _ = new Hit(Hit.HitType.SINGLE, game, count);
+                        _ = new Hit(game, count);
                         break;
                     }
                     else
@@ -45,7 +41,7 @@
                 else
                 {
                     // if they didn't swing, check if called strike
-                    if (IsCalledStrike())
+                    if (Probability.IsCalledStrike())
                     {
                         // called strike
                         _ = new Strike(game, count);
@@ -60,19 +56,17 @@
             }
         }
 
-        public bool IsSwing()
+        private Batter getBatter()
         {
-            return swingPct > rand.Next(1, 11);
-        }
+            Lineup lu = game.topInning ? game.awayTeam : game.homeTeam;
+            lu.batterNum++;
 
-        public bool IsHit()
-        {
-            return hitPct > rand.Next(1, 11);
-        }
+            if (lu.batterNum == 9)
+            {
+                lu.batterNum = 0;
+            }
 
-        public bool IsCalledStrike()
-        {
-            return strikePct > rand.Next(1, 11);
+            return lu.batters[lu.batterNum];
         }
     }
 }

@@ -6,9 +6,14 @@ using System.Threading.Tasks;
 
 namespace baseballSimCS1
 {
-    internal class Score
+    internal static class Score
     {
-        public int homeScore = 0;
-        public int awayScore = 0;
+        public static int homeScore = 0;
+        public static int awayScore = 0;
+
+        public static string GetScore()
+        {
+            return $"{awayScore}-{homeScore}";
+        }
     }
 }
