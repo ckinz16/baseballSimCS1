@@ -39,9 +39,12 @@
 
         public bool GameIsOver()
         {
-            return inningNum >= 9 && !topInning && Score.homeScore > Score.awayScore;
-            //todo 
-            //check these values to see why it's not working
+            return
+                inningNum >= 9 && 
+                (
+                    (!topInning && Score.homeScore > Score.awayScore) || 
+                    Score.awayScore > Score.homeScore
+                );
         }
 
         public void EndGame()
