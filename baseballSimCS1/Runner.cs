@@ -30,8 +30,6 @@
             {
                 game.runners.Remove(runner);
             }
-
-            game.ab = new AtBat(game);
         }
     }
 }

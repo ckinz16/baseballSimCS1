@@ -3,7 +3,7 @@
     internal class Game
     {
         public Inning inning;
-        public int inningNum = 0;
+        public int inningNum;
         public bool topInning;
         public List<Runner> runners;
         public List<Result> results;
@@ -13,11 +13,15 @@
 
         public Game()
         {
+            homeTeam = new Lineup(true).GetDefault();
+            awayTeam = new Lineup(false).GetDefault();
+
+            inningNum = 0;
+            topInning = false;
             inning = new(this);
+  
             runners = new();
             results = new();
-            homeTeam = new Lineup(true).getDefault();
-            awayTeam = new Lineup(false).getDefault();
             ab = new(this);
         }
 
@@ -54,6 +58,11 @@
             Console.WriteLine("Home Team: " + Score.homeScore);
             Console.WriteLine("Away Team: " + Score.awayScore);
             Console.WriteLine((Score.homeScore > Score.awayScore) ? "Home Team Wins" : "Away Team Wins");
+
+            foreach (Result result in results)
+            {
+                Console.WriteLine(result.topInning + " " + result.inningNum + " " + result.batter.spotInLineup + " " + result.resultType);
+            }
         }
     }
 }

@@ -14,14 +14,14 @@ namespace baseballSimCS1
             awayTeam = !homeTeam;
             batters = new();
             pitcher = new();
-            batterNum = 0;
+            batterNum = 1;
         }
 
-        public Lineup getDefault()
+        public Lineup GetDefault()
         {
             for (int i = 1; i <= 9; i++)
             {
-                batters.Add(new Batter(i));
+                batters.Add(new Batter(i, homeTeam));
             }
 
             return this;

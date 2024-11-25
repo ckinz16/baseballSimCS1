@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -8,29 +9,17 @@ namespace baseballSimCS1
 {
     internal class Result
     {
-        public bool @out;
-        public bool doublePlay;
-        public bool triplePlay;
-        public bool hitByPitch;
-        public bool strikeoutSwinging;
-        public bool strikeoutLooking;
-        public Type hitType;
-        public Hit hit;
-        public Walk walk;
+        public int inningNum;
+        public bool topInning;
+        public Type resultType;
+        public Batter batter;
 
-        public Result(Type type)
+        public Result(Game game, Batter batter, Type type)
         {
-            hitType = type;
-        }
-
-        public Result(Hit hit) 
-        {
-            this.hit = hit;
-        }
-
-        public Result(Walk walk) 
-        { 
-            this.walk = walk;
+            this.inningNum = game.inningNum;
+            this.topInning = game.topInning;
+            this.batter = batter;
+            this.resultType = type;
         }
 
 

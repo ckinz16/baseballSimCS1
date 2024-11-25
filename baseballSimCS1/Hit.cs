@@ -2,12 +2,15 @@
 {
     internal class Hit
     {
-        public Hit(Game game, Count count)
+        public Hit(Game game, Batter batter, Count count)
         {
             HitType type = getHitType();
             _ = new Runner(type, game);
+            game.results.Add(new Result(game, batter, Result.Type.SINGLE));
             count.ClearCount();
-            createResult(game, type);
+            game.ab.atBatOver = true;
+            game.ab = new AtBat(game);
+
         }
 
         private HitType getHitType()
@@ -30,9 +33,5 @@
             {HitType.HOMERUN, 4},
         };
 
-        public void createResult(Game game, HitType type)
-        {
-            game.results.Add(new Result(Result.Type.SINGLE));
-        }
     }
 }
