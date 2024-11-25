@@ -13,9 +13,8 @@
             this.atBatOver = false;
             this.game = game;
             this.batter = GetBatter();
-            Console.WriteLine($"new ab - batter is {this.batter.spotInLineup} on {(this.batter.homeTeam ? "home" : "away")} team");
             this.count = new Count();
-            Console.WriteLine($"{this.game.runners.Count} runners on base");
+            Console.WriteLine(this.GetAtBatState());
         }
 
 
@@ -68,6 +67,16 @@
             }
 
             return currentBatter;
+        }
+
+        private string GetAtBatState() {
+            string state = "Batter #";
+            state += this.batter.spotInLineup;
+            state += " on the " + (this.batter.homeTeam ? "home" : "away") + " team ";
+            state += "is up with ";
+            state += this.game.runners.Count + " runners on and ";
+            state += this.game.inning.outs + " outs";
+            return state;
         }
     }
 }

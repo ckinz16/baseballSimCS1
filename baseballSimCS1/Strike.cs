@@ -8,7 +8,6 @@ namespace baseballSimCS1
             Console.WriteLine($"Strike, {count.GetCount()}");
             if (count.strikes == 3)
             {
-                Console.WriteLine("strikeout");
                 _ = new Out(game, batter, count, Result.Type.STRIKEOUTSWINGING);
             }
         }

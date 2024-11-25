@@ -23,7 +23,7 @@ namespace baseballSimCS1
             // Clear the bases
             game.runners = new();
 
-            string inningStr = (game.topInning ? "Top of the " : "Bottom of the ") + game.inningNum + " | SCORE is " + Score.awayScore + "-" + Score.homeScore;
+            string inningStr = (game.topInning ? "Top of the " : "Bottom of the ") + game.inningNum + " inning | SCORE is " + Score.awayScore + "-" + Score.homeScore;
             Console.WriteLine(inningStr);
         }
 

@@ -6,7 +6,6 @@ namespace baseballSimCS1
         {
             game.inning.outs++;
             game.results.Add(new Result(game, batter, type));
-            Console.WriteLine($"Batter out, {game.inning.outs} outs");
             if (game.inning.outs == 3)
             {
                 game.inning = new Inning(game);
