@@ -2,10 +2,10 @@ namespace baseballSimCS1
 {
     internal class Out
     {
-        public Out(Game game, Batter batter, Count count, Result.Type type)
+        public Out(Game game, Result.Type type)
         {
             game.inning.outs++;
-            game.results.Add(new Result(game, batter, type));
+            game.results.Add(new Result(game, type));
             if (game.inning.outs == 3)
             {
                 game.inning = new Inning(game);

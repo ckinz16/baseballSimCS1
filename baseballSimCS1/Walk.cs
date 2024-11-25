@@ -8,9 +8,9 @@ namespace baseballSimCS1
 {
     internal class Walk
     {
-        public Walk(Game game, Batter batter, Count count)
+        public Walk(Game game)
         {
-            game.results.Add(new Result(game, batter, Result.Type.WALK));
+            game.results.Add(new Result(game, Result.Type.WALK));
             _ = new Runner(Hit.HitType.SINGLE, game);
             game.ab.atBatOver = true;
             game.ab = new AtBat(game);

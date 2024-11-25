@@ -2,9 +2,8 @@
 {
     internal class AtBat
     {
-        private readonly Batter batter;
-
-        readonly Game game;
+        public readonly Batter batter;
+        public readonly Game game;
         readonly Count count;
         public bool atBatOver;
 
@@ -29,12 +28,12 @@
                     if (Probability.IsHit())
                     {
                         //they got a hit
-                        _ = new Hit(game, batter, count);
+                        _ = new Hit(game);
                     }
                     else
                     {
                         //they got out
-                        _ = new Out(game, batter, count, Result.Type.OUT);
+                        _ = new Out(game, Result.Type.OUT);
                     }
                 }
                 else
@@ -43,12 +42,12 @@
                     if (Probability.IsCalledStrike())
                     {
                         // called strike
-                        _ = new Strike(game, batter, count);
+                        _ = new Strike(game, count);
                     }
                     else
                     {
                         // ball
-                        _ = new Ball(game, batter, count);
+                        _ = new Ball(game, count);
                     }
                 }
 
@@ -69,7 +68,8 @@
             return currentBatter;
         }
 
-        private string GetAtBatState() {
+        private string GetAtBatState() 
+        {
             string state = "Batter #";
             state += this.batter.spotInLineup;
             state += " on the " + (this.batter.homeTeam ? "home" : "away") + " team ";

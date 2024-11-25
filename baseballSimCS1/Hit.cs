@@ -2,11 +2,11 @@
 {
     internal class Hit
     {
-        public Hit(Game game, Batter batter, Count count)
+        public Hit(Game game)
         {
             HitType type = getHitType();
             _ = new Runner(type, game);
-            game.results.Add(new Result(game, batter, Result.Type.SINGLE));
+            game.results.Add(new Result(game, Result.Type.SINGLE));
             game.ab.atBatOver = true;
             game.ab = new AtBat(game);
 

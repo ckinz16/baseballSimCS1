@@ -15,11 +15,11 @@ namespace baseballSimCS1
         public Batter batter;
         private int numOuts;
 
-        public Result(Game game, Batter batter, Type type)
+        public Result(Game game, Type type)
         {
             this.inningNum = game.inningNum;
             this.topInning = game.topInning;
-            this.batter = batter;
+            this.batter = game.ab.batter;
             this.resultType = type;
             this.numOuts = game.inning.outs;
             Console.WriteLine(this.GetResultStr());
