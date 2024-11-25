@@ -15,8 +15,6 @@ namespace baseballSimCS1
             _ = new Runner(Hit.HitType.SINGLE, game);
             game.ab.atBatOver = true;
             game.ab = new AtBat(game);
-            count.ClearCount();
-
         }
     }
 }

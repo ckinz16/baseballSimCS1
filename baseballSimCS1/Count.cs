@@ -26,12 +26,6 @@ namespace baseballSimCS1
             balls++;
         }
 
-        public void ClearCount()
-        {
-            balls = 0;
-            strikes = 0;
-        }
-
         public string GetCount()
         {
             return $"Count is {balls}-{strikes}";

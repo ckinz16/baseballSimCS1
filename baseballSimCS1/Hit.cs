@@ -5,9 +5,9 @@
         public Hit(Game game, Batter batter, Count count)
         {
             HitType type = getHitType();
+            Console.WriteLine(type);
             _ = new Runner(type, game);
             game.results.Add(new Result(game, batter, Result.Type.SINGLE));
-            count.ClearCount();
             game.ab.atBatOver = true;
             game.ab = new AtBat(game);
 

@@ -11,7 +11,6 @@ namespace baseballSimCS1
             {
                 game.inning = new Inning(game);
             }
-            count.ClearCount();
             game.ab.atBatOver = true;
             game.ab = new AtBat(game);
         }
