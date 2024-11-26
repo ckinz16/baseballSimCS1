@@ -22,20 +22,19 @@ namespace baseballSimCS1
 
         public Result(Game game, Type type, Batter? scoredRunner)
         {
-            this.inningNum = game.inningNum;
-            this.topInning = game.topInning;
-            this.batter = game.ab.batter;
-            this.resultType = type;
-            this.numOuts = game.inning.outs;
+            inningNum = game.inningNum;
+            topInning = game.topInning;
+            batter = game.ab.batter;
+            resultType = type;
+            numOuts = game.inning.outs;
             this.scoredRunner = scoredRunner;
             Console.WriteLine(this.GetResultStr());
         }
 
         private string GetResultStr()
         {
-            string resStr = "Batter #";
-            resStr += scoredRunner != null ? this.scoredRunner.spotInLineup : this.batter.spotInLineup;
-            resStr += " on the ";
+            int playerNumer = scoredRunner != null ? scoredRunner.player.playerNumber : batter.player.playerNumber;
+            string resStr = "Player #" + playerNumer + " on the ";
             resStr += (batter.homeTeam ? "home" : "away") + " team ";
 
             switch (this.resultType)
@@ -75,7 +74,7 @@ namespace baseballSimCS1
                     break;
                 case Type.RUNSCORED:
                     resStr += "has SCORED \n";
-                    resStr += "Score is now Away Team: " + Score.awayScore + " - Home Team: " + Score.homeScore;
+                    resStr += "Score is now " + Score.GetScoreStr();
                     break;
                 default:
                     break;

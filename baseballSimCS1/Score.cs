@@ -15,5 +15,10 @@ namespace baseballSimCS1
         {
             return $"{awayScore}-{homeScore}";
         }
+
+        public static string GetScoreStr()
+        {
+            return $"Away Team: {awayScore} - Home Team: {homeScore}";
+        }
     }
 }

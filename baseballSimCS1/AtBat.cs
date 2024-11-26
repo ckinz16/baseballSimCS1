@@ -9,10 +9,10 @@
 
         public AtBat(Game game)
         {
-            this.atBatOver = false;
+            atBatOver = false;
             this.game = game;
-            this.batter = GetBatter();
-            this.count = new Count();
+            batter = GetBatter();
+            count = new Count();
             Console.WriteLine(this.GetAtBatState());
         }
 
@@ -74,12 +74,12 @@
 
         private string GetAtBatState() 
         {
-            string state = "Batter #";
-            state += this.batter.spotInLineup;
-            state += " on the " + (this.batter.homeTeam ? "home" : "away") + " team ";
+            string state = "Player #" + batter.player.playerNumber;
+            state += ", batting " + batter.spotInLineup;
+            state += " on the " + (batter.homeTeam ? "home" : "away") + " team ";
             state += "is up with ";
-            state += this.game.runners.Count + " runners on and ";
-            state += this.game.inning.outs + " outs";
+            state += game.runners.Count + " runners on and ";
+            state += game.inning.outs + " outs";
             return state;
         }
     }

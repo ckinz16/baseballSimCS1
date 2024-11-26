@@ -8,13 +8,17 @@
         public List<Runner> runners;
         public List<Result> results;
         public AtBat ab;
+        public Roster homeTeamRoster;
+        public Roster awayTeamRoster;
         public Lineup homeTeam;
         public Lineup awayTeam;
 
         public Game()
         {
-            homeTeam = new Lineup(true).GetDefault();
-            awayTeam = new Lineup(false).GetDefault();
+            homeTeamRoster = new Roster("HomeTeamName", true);
+            awayTeamRoster = new Roster("AwayTeamName", false);
+            homeTeam = new Lineup(homeTeamRoster);
+            awayTeam = new Lineup(awayTeamRoster);
 
             inningNum = 0;
             topInning = false;
@@ -61,7 +65,8 @@
 
             foreach (Result result in results)
             {
-                Console.WriteLine(result.topInning + " " + result.inningNum + " " + (result.scoredRunner != null ? result.scoredRunner.spotInLineup : result.batter.spotInLineup) + " " + result.resultType);
+                int playerNumber = result.scoredRunner != null ? result.scoredRunner.player.playerNumber : result.batter.player.playerNumber;
+                Console.WriteLine(result.topInning + " " + result.inningNum + " " + playerNumber + " " + result.resultType);
             }
         }
     }
