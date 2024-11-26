@@ -8,9 +8,20 @@ namespace baseballSimCS1
 {
     internal class Run
     {
-        public Run(Game game) 
+        public Run(Game game, Batter batter) 
         {
-        
+            if (batter.homeTeam) 
+            {
+                Score.homeScore ++;
+            } 
+            else
+            {
+                Score.awayScore ++;
+            }
+            game.results.Add(new Result(game, Result.Type.RUNSCORED, batter));
         }
+
     }
+
+
 }

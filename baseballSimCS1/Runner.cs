@@ -3,10 +3,12 @@
     internal class Runner
     {
         public int baseNum = 0;
+        public Batter batter;
         public Runner(Hit.HitType hitType, Game game)
         {
+            this.batter = game.ab.batter;
             game.runners.Add(this);
-            List<Runner> runnersToRemove = new();
+            List<Runner> runnersWhoScored = new();
 
             foreach (Runner runner in game.runners)
             {
@@ -14,19 +16,12 @@
 
                 if (runner.baseNum >= 4)
                 {
-                    if (game.topInning)
-                    {
-                        Score.awayScore++;
-                    } 
-                    else 
-                    { 
-                        Score.homeScore++;
-                    }
-                    runnersToRemove.Add(runner);
+                    _ = new Run(game, runner.batter);
+                    runnersWhoScored.Add(runner);
                 }
             }
 
-            foreach (Runner runner in runnersToRemove)
+            foreach (Runner runner in runnersWhoScored)
             {
                 game.runners.Remove(runner);
             }

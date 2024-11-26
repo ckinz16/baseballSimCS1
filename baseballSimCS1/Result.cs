@@ -13,22 +13,28 @@ namespace baseballSimCS1
         public bool topInning;
         public Type resultType;
         public Batter batter;
-        private int numOuts;
+        private readonly int numOuts;
+        public Batter? scoredRunner;
 
-        public Result(Game game, Type type)
+        public Result(Game game, Type type) : this(game, type, null)
+        {
+        }
+
+        public Result(Game game, Type type, Batter? scoredRunner)
         {
             this.inningNum = game.inningNum;
             this.topInning = game.topInning;
             this.batter = game.ab.batter;
             this.resultType = type;
             this.numOuts = game.inning.outs;
+            this.scoredRunner = scoredRunner;
             Console.WriteLine(this.GetResultStr());
         }
 
         private string GetResultStr()
         {
             string resStr = "Batter #";
-            resStr += this.batter.spotInLineup;
+            resStr += scoredRunner != null ? this.scoredRunner.spotInLineup : this.batter.spotInLineup;
             resStr += " on the ";
             resStr += (batter.homeTeam ? "home" : "away") + " team ";
 
@@ -67,6 +73,10 @@ namespace baseballSimCS1
                 case Type.STRIKEOUTLOOKING:
                     resStr += "STRUCK OUT LOOKING";
                     break;
+                case Type.RUNSCORED:
+                    resStr += "has SCORED \n";
+                    resStr += "Score is now Away Team: " + Score.awayScore + " - Home Team: " + Score.homeScore;
+                    break;
                 default:
                     break;
             }
@@ -91,7 +101,8 @@ namespace baseballSimCS1
             WALK,
             HITBYPITCH,
             STRIKEOUTSWINGING,
-            STRIKEOUTLOOKING
+            STRIKEOUTLOOKING,
+            RUNSCORED,
         }
 
 

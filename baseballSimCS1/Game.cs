@@ -61,7 +61,7 @@
 
             foreach (Result result in results)
             {
-                Console.WriteLine(result.topInning + " " + result.inningNum + " " + result.batter.spotInLineup + " " + result.resultType);
+                Console.WriteLine(result.topInning + " " + result.inningNum + " " + (result.scoredRunner != null ? result.scoredRunner.spotInLineup : result.batter.spotInLineup) + " " + result.resultType);
             }
         }
     }

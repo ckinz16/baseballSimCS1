@@ -4,13 +4,13 @@
     {
         public Hit(AtBat ab)
         {
-            HitType type = getHitType();
-            _ = new Runner(type, ab.game);
+            HitType type = GetHitType();
             ab.game.results.Add(new Result(ab.game, Result.Type.SINGLE));
+            _ = new Runner(type, ab.game);
             ab.atBatOver = true;
         }
 
-        private HitType getHitType()
+        private static HitType GetHitType()
         {
             return HitType.SINGLE;
         }
