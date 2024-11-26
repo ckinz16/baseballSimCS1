@@ -4,7 +4,7 @@
     {
         public readonly Batter batter;
         public readonly Game game;
-        readonly Count count;
+        public readonly Count count;
         public bool atBatOver;
 
         public AtBat(Game game)
@@ -28,12 +28,12 @@
                     if (Probability.IsHit())
                     {
                         //they got a hit
-                        _ = new Hit(game);
+                        _ = new Hit(this);
                     }
                     else
                     {
                         //they got out
-                        _ = new Out(game, Result.Type.OUT);
+                        _ = new Out(this, Result.Type.OUT);
                     }
                 }
                 else
@@ -42,15 +42,19 @@
                     if (Probability.IsCalledStrike())
                     {
                         // called strike
-                        _ = new Strike(game, count);
+                        _ = new Strike(this);
                     }
                     else
                     {
                         // ball
-                        _ = new Ball(game, count);
+                        _ = new Ball(this);
                     }
                 }
 
+            }
+
+            if (atBatOver) {
+                this.game.ab = new AtBat(this.game);
             }
         }
 

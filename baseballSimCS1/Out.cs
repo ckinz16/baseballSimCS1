@@ -2,16 +2,15 @@ namespace baseballSimCS1
 {
     internal class Out
     {
-        public Out(Game game, Result.Type type)
+        public Out(AtBat ab, Result.Type type)
         {
-            game.inning.outs++;
-            game.results.Add(new Result(game, type));
-            if (game.inning.outs == 3)
+            ab.game.inning.outs++;
+            ab.game.results.Add(new Result(ab.game, type));
+            if (ab.game.inning.outs == 3)
             {
-                game.inning = new Inning(game);
+                ab.game.inning = new Inning(ab.game);
             }
-            game.ab.atBatOver = true;
-            game.ab = new AtBat(game);
+            ab.atBatOver = true;
         }
     }
 }

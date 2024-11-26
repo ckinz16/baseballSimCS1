@@ -2,13 +2,13 @@ namespace baseballSimCS1
 {
     internal class Strike
     {
-        public Strike(Game game, Count count)
+        public Strike(AtBat ab)
         {
-            count.AddStrike();
-            Console.WriteLine($"Strike, {count.GetCount()}");
-            if (count.strikes == 3)
+            ab.count.AddStrike();
+            Console.WriteLine($"Strike, {ab.count.GetCount()}");
+            if (ab.count.strikes == 3)
             {
-                _ = new Out(game, Result.Type.STRIKEOUTSWINGING);
+                _ = new Out(ab, Result.Type.STRIKEOUTSWINGING);
             }
         }
     }

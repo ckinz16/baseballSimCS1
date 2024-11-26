@@ -2,14 +2,12 @@
 {
     internal class Hit
     {
-        public Hit(Game game)
+        public Hit(AtBat ab)
         {
             HitType type = getHitType();
-            _ = new Runner(type, game);
-            game.results.Add(new Result(game, Result.Type.SINGLE));
-            game.ab.atBatOver = true;
-            game.ab = new AtBat(game);
-
+            _ = new Runner(type, ab.game);
+            ab.game.results.Add(new Result(ab.game, Result.Type.SINGLE));
+            ab.atBatOver = true;
         }
 
         private HitType getHitType()

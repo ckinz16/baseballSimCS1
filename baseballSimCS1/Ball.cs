@@ -2,13 +2,13 @@ namespace baseballSimCS1
 {
     internal class Ball
     {
-        public Ball(Game game, Count count)
+        public Ball(AtBat ab)
         {
-            count.AddBall();
-            Console.WriteLine($"Ball, {count.GetCount()}");
-            if (count.balls == 4)        
+            ab.count.AddBall();
+            Console.WriteLine($"Ball, {ab.count.GetCount()}");
+            if (ab.count.balls == 4)        
             {
-                _ = new Walk(game);
+                _ = new Walk(ab);
             }
         }
     }
