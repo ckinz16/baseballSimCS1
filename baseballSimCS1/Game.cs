@@ -12,6 +12,7 @@
         public Roster awayTeamRoster;
         public Lineup homeTeam;
         public Lineup awayTeam;
+        public bool gameIsOver = false;
 
         public Game()
         {
@@ -31,37 +32,41 @@
 
         public void PlayBall() 
         {
-            while (true)
+            while (!gameIsOver)
             {
                 // All game logic happens here
                 // This instance of ab is reset upon new at bats
                 ab.Pitch();
 
-                if (GameIsOver())
-                {
-                    EndGame();
-                    break;
-                }
             }
         }
 
         public bool GameIsOver()
         {
             return
-                inningNum >= 9 && 
+
+                inningNum >= 9 &&
+
+                // Home Team wins
+                ( 
+                    ((topInning && inning.outs == 3) || !topInning) && 
+                    Score.homeScore > Score.awayScore
+                ) 
+                || 
+                // Away Team wins
                 (
-                    (!topInning && Score.homeScore > Score.awayScore) || 
-                    Score.awayScore > Score.homeScore
+                    inningNum >= 9 && !topInning && inning.outs == 3 && Score.awayScore > Score.homeScore
                 );
         }
 
         public void EndGame()
         {
+            gameIsOver = true;
             Console.WriteLine("Game Over");
-            Console.WriteLine("inning num " + inningNum + " top? = " + topInning);
+            Console.WriteLine(Inning.GetCurrentInningStr(inningNum, topInning));
             Console.WriteLine("Home Team: " + Score.homeScore);
             Console.WriteLine("Away Team: " + Score.awayScore);
-            Console.WriteLine((Score.homeScore > Score.awayScore) ? "Home Team Wins" : "Away Team Wins");
+            Console.WriteLine(((Score.homeScore > Score.awayScore) ? "Home" : "Away") + " Team Wins");
 
             foreach (Result result in results)
             {

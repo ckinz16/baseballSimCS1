@@ -13,6 +13,10 @@ namespace baseballSimCS1
             if (batter.homeTeam) 
             {
                 Score.homeScore ++;
+                if (game.GameIsOver())
+                {
+                    game.EndGame();
+                }
             } 
             else
             {

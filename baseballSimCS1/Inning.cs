@@ -27,5 +27,9 @@ namespace baseballSimCS1
             Console.WriteLine(inningStr);
         }
 
+        public static string GetCurrentInningStr(int inningNum, bool topInning)
+        {
+            return (topInning ? "Top" : "Bottom") + " of the " + inningNum + " inning";
+        }
     }
 }

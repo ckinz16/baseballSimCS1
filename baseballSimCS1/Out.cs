@@ -8,7 +8,15 @@ namespace baseballSimCS1
             ab.game.results.Add(new Result(ab.game, type));
             if (ab.game.inning.outs == 3)
             {
-                ab.game.inning = new Inning(ab.game);
+                if (ab.game.GameIsOver())
+                {
+                    ab.game.EndGame();
+                } 
+                else 
+                {
+                    ab.game.inning = new Inning(ab.game);
+                }
+
             }
             ab.atBatOver = true;
         }

@@ -72,8 +72,8 @@
 
             }
 
-            if (atBatOver) {
-                this.game.ab = new AtBat(this.game);
+            if (atBatOver && !game.gameIsOver) {
+                game.ab = new AtBat(game);
             }
         }
 
