@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace baseballSimCS1
+﻿namespace baseballSimCS1
 {
     internal class Probability
     {
@@ -14,7 +8,6 @@ namespace baseballSimCS1
         private readonly static int fairBallPct = 70;
         private readonly static int hitPct = 30;
         private readonly static int strikePct = 60;
-        private readonly static int singlePct = 60;
         private readonly static double doublePct = 5;
         private readonly static double triplePct = 1;
         private readonly static double homerunPct = 10;
