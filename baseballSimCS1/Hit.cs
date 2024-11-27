@@ -5,14 +5,29 @@
         public Hit(AtBat ab)
         {
             HitType type = GetHitType();
-            ab.game.results.Add(new Result(ab.game, Result.Type.SINGLE));
+            ab.game.results.Add(new Result(ab.game, hitTypeToResultTypeDict[type]));
             _ = new Runner(type, ab.game);
             ab.atBatOver = true;
         }
 
         private static HitType GetHitType()
         {
-            return HitType.SINGLE;
+            if (Probability.IsHomerun())
+            {
+                return HitType.HOMERUN;
+            }
+            else if (Probability.IsTriple())
+            {
+                return HitType.TRIPLE;
+            } 
+            else if (Probability.IsDouble())
+            {
+                return HitType.DOUBLE;
+            } 
+            else
+            {
+                return HitType.SINGLE;
+            }
         }
         public enum HitType
         {
@@ -30,5 +45,12 @@
             {HitType.HOMERUN, 4},
         };
 
+        public static Dictionary<HitType, Result.Type> hitTypeToResultTypeDict = new()
+        {
+            {HitType.SINGLE, Result.Type.SINGLE},
+            {HitType.DOUBLE, Result.Type.DOUBLE},
+            {HitType.TRIPLE, Result.Type.TRIPLE},
+            {HitType.HOMERUN, Result.Type.HOMERUN},
+        };
     }
 }
