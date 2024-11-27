@@ -44,11 +44,6 @@ namespace baseballSimCS1
             return strikePct > rand.Next(0, 100);
         }
 
-        public static bool IsSingle()
-        {
-            return singlePct > rand.Next(0, 100);
-        }
-
         public static bool IsDouble()
         {
             return doublePct > rand.Next(0, 100);
