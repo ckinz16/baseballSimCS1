@@ -42,7 +42,7 @@
                     if (Probability.IsCalledStrike())
                     {
                         // called strike
-                        _ = new Strike(this);
+                        _ = new Strike(this, false);
                     }
                     else
                     {
