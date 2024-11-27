@@ -8,11 +8,13 @@ namespace baseballSimCS1
 {
     internal class Probability
     {
-        readonly private static Random rand = new();
-        readonly private static int swingPct = 3;
-        readonly private static int hitPct = 5;
-        readonly private static int strikePct = 6;
-        readonly private static int singlePct = 6;
+        private readonly static Random rand = new();
+        private readonly static int swingPct = 5;
+        private readonly static int contactPct = 7;
+        private readonly static int fairBallPct = 7;
+        private readonly static int hitPct = 5;
+        private readonly static int strikePct = 6;
+        private readonly static int singlePct = 6;
         private readonly static int doublePct = 2;
         private readonly static double triplePct = .5;
         private readonly static double homerunPct = 1.5;
@@ -21,6 +23,17 @@ namespace baseballSimCS1
         {
             return swingPct > rand.Next(1, 11);
         }
+
+        public static bool MadeContact()
+        {
+            return contactPct > rand.Next(1, 11);
+        }
+
+        public static bool IsFairBall()
+        {
+            return fairBallPct > rand.Next(1, 11);
+        }
+
         public static bool IsHit()
         {
             return hitPct > rand.Next(1, 11);

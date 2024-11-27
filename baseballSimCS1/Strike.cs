@@ -2,13 +2,13 @@ namespace baseballSimCS1
 {
     internal class Strike
     {
-        public Strike(AtBat ab, bool batterSwung)
+        public Strike(AtBat ab, Type type)
         {
             ab.count.AddStrike();
-            Console.WriteLine($"Strike, {ab.count.GetCount()}");
+            Console.WriteLine($"{(type == Type.FOUL ? "Foul ball" : "Strike")}, {ab.count.GetCount()}");
             if (ab.count.strikes == 3)
             {
-                if (batterSwung)
+                if (type == Type.SWINGING)
                 {
                     _ = new Out(ab, Result.Type.STRIKEOUTSWINGING);
                 }
@@ -17,6 +17,13 @@ namespace baseballSimCS1
                     _ = new Out(ab, Result.Type.STRIKEOUTLOOKING);
                 }
             }
+        }
+
+        public enum Type
+        {
+            LOOKING,
+            SWINGING,
+            FOUL,
         }
     }
 }

@@ -13,7 +13,7 @@
             this.game = game;
             batter = GetBatter();
             count = new Count();
-            Console.WriteLine(this.GetAtBatState());
+            Console.WriteLine(GetAtBatState());
         }
 
 
@@ -24,17 +24,36 @@
                 // check if batter swung
                 if (Probability.IsSwing())
                 {
-                    // if they swung, check if they got a hit
-                    if (Probability.IsHit())
+                    // if they swung, check if they made contact
+                    if (Probability.MadeContact())
                     {
-                        //they got a hit
-                        _ = new Hit(this);
+                        // if contact was made, check if fair ball
+                        if (Probability.IsFairBall())
+                        {
+                            // if fair ball, check if hit
+                            if (Probability.IsHit())
+                            {
+                                _ = new Hit(this);
+                            }
+                            // if fair and not a hit, batter is out
+                            else
+                            {
+                                _ = new Out(this, Result.Type.OUT);
+                            }
+                        } 
+                        // foul ball
+                        else
+                        {
+                            _ = new FoulBall(this);
+                        }
+
                     }
+                    // swing and miss
                     else
                     {
-                        //they got out
-                        _ = new Out(this, Result.Type.OUT);
+                        _ = new Strike(this, Strike.Type.SWINGING);
                     }
+
                 }
                 else
                 {
@@ -42,7 +61,7 @@
                     if (Probability.IsCalledStrike())
                     {
                         // called strike
-                        _ = new Strike(this, false);
+                        _ = new Strike(this, Strike.Type.LOOKING);
                     }
                     else
                     {
