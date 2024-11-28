@@ -13,7 +13,7 @@
             this.game = game;
             batter = GetBatter();
             count = new Count();
-            Console.WriteLine(GetAtBatState());
+            Console.WriteLine(AnnounceAtBat());
         }
 
 
@@ -91,7 +91,7 @@
             return currentBatter;
         }
 
-        private string GetAtBatState() 
+        private string AnnounceAtBat() 
         {
             string state = "Player #" + batter.player.playerNumber;
             state += ", batting " + batter.spotInLineup;
