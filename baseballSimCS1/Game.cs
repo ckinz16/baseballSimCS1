@@ -24,13 +24,13 @@
             inningNum = 0;
             topInning = false;
             inning = new(this);
-  
+
             runners = new();
             results = new();
             ab = new(this);
         }
 
-        public void PlayBall() 
+        public void PlayBall()
         {
             while (!gameIsOver)
             {
@@ -48,11 +48,11 @@
                 inningNum >= 9 &&
 
                 // Home Team wins
-                ( 
-                    ((topInning && inning.outs == 3) || !topInning) && 
+                (
+                    ((topInning && inning.outs == 3) || !topInning) &&
                     Score.homeScore > Score.awayScore
-                ) 
-                || 
+                )
+                ||
                 // Away Team wins
                 (
                     inningNum >= 9 && !topInning && inning.outs == 3 && Score.awayScore > Score.homeScore

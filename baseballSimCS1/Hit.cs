@@ -19,11 +19,11 @@
             else if (Probability.IsTriple())
             {
                 return HitType.TRIPLE;
-            } 
+            }
             else if (Probability.IsDouble())
             {
                 return HitType.DOUBLE;
-            } 
+            }
             else
             {
                 return HitType.SINGLE;

@@ -7,7 +7,7 @@
         public bool awayTeam;
         public Position position;
 
-        public Player(int playerNumber, bool homeTeam) 
+        public Player(int playerNumber, bool homeTeam)
         {
             this.playerNumber = playerNumber;
             this.homeTeam = homeTeam;
@@ -15,7 +15,7 @@
         }
 
 
-        public enum Position 
+        public enum Position
         {
             PITCHER,
             CATCHER,
@@ -30,7 +30,7 @@
         }
 
         public static Dictionary<int, Position> posNumToPosTypeDict = new()
-        { 
+        {
             {1, Position.PITCHER},
             {2, Position.CATCHER},
             {3, Position.FIRSTBASE},

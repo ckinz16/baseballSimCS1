@@ -12,7 +12,7 @@ namespace baseballSimCS1
             this.player = player;
             this.spotInLineup = spotInLineup;
             this.homeTeam = homeTeam;
-            this.awayTeam = !homeTeam;
+            awayTeam = !homeTeam;
         }
     }
 }

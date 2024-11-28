@@ -12,27 +12,27 @@ namespace baseballSimCS1
         public bool homeTeam;
         public bool awayTeam;
         public List<Player> players;
-        private List<int> takenPlayerNumbers;
-        Random random;
+        private readonly List<int> takenPlayerNumbers;
+        readonly Random random;
 
         public Roster(string teamName, bool homeTeam)
         {
             this.teamName = teamName;
             this.homeTeam = homeTeam;
             awayTeam = !homeTeam;
-            players = new();
             takenPlayerNumbers = new();
             random = new();
-            CreatePlayers();
+            players = CreatePlayers();
         }
 
-        public Roster CreatePlayers()
+        public List<Player> CreatePlayers()
         {
+            List<Player> players = new();
             for (int i = 0; i < 25; i++)
             {
                 players.Add(new Player(GetPlayerNumber(), homeTeam));
             }
-            return this;
+            return players;
         }
 
         public int GetPlayerNumber()

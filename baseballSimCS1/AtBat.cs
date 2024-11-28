@@ -14,7 +14,7 @@
             this.game = game;
             batter = GetBatter();
             pitcher = GetPitcher();
-            count = new Count();
+            count = new();
             Console.WriteLine(AnnounceAtBat());
         }
 
@@ -42,7 +42,7 @@
                             {
                                 _ = new Out(this, Result.Type.OUT);
                             }
-                        } 
+                        }
                         // foul ball
                         else
                         {
@@ -74,7 +74,8 @@
 
             }
 
-            if (atBatOver && !game.gameIsOver) {
+            if (atBatOver && !game.gameIsOver)
+            {
                 game.ab = new AtBat(game);
             }
         }
@@ -83,7 +84,7 @@
         {
             Lineup lu = game.topInning ? game.awayTeam : game.homeTeam;
             Batter currentBatter = lu.batters[lu.currentBatter - 1];
-            
+
             lu.currentBatter++;
             if (lu.currentBatter > 9)
             {
@@ -98,11 +99,11 @@
             return game.topInning ? game.homeTeam.pitcher : game.awayTeam.pitcher;
         }
 
-        private string AnnounceAtBat() 
+        private string AnnounceAtBat()
         {
             string state = "Player #" + batter.player.playerNumber;
             state += " batting " + batter.spotInLineup;
-            state += " on the " + (batter.homeTeam ? "home" : "away") + " team"; 
+            state += " on the " + (batter.homeTeam ? "home" : "away") + " team";
             state += " is facing pitcher #" + pitcher.player.playerNumber;
             state += ", is up with ";
             state += game.runners.Count + " runners on and ";

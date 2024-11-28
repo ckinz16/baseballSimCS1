@@ -57,7 +57,7 @@ namespace baseballSimCS1
             return batters;
         }
 
-        private Pitcher GetPitcher() 
+        private Pitcher GetPitcher()
         {
             Player pitcherPlayer = starters.Where(p => p.position == Player.Position.PITCHER).ToList()[0];
             return new Pitcher(pitcherPlayer);

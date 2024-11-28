@@ -6,7 +6,7 @@ namespace baseballSimCS1
         {
             ab.count.AddBall();
             Console.WriteLine($"Ball, {ab.count.GetCount()}");
-            if (ab.count.balls == 4)        
+            if (ab.count.balls == 4)
             {
                 _ = new Walk(ab);
             }

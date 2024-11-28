@@ -11,8 +11,8 @@ namespace baseballSimCS1
                 if (ab.game.GameIsOver())
                 {
                     ab.game.EndGame();
-                } 
-                else 
+                }
+                else
                 {
                     ab.game.inning = new Inning(ab.game);
                 }

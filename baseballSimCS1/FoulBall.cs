@@ -8,7 +8,7 @@ namespace baseballSimCS1
 {
     internal class FoulBall
     {
-        public FoulBall(AtBat ab) 
+        public FoulBall(AtBat ab)
         {
             if (ab.count.strikes < 2)
             {
