@@ -51,9 +51,7 @@ namespace baseballSimCS1
 
         public List<Player> GetStarters()
         {
-            List<Player> starters = players.Take(9).ToList();
-
-            return starters;
+            return players.Take(10).ToList();
         }
 
 

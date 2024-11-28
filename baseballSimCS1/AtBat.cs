@@ -5,6 +5,7 @@
         public readonly Batter batter;
         public readonly Game game;
         public readonly Count count;
+        public readonly Pitcher pitcher;
         public bool atBatOver;
 
         public AtBat(Game game)
@@ -12,6 +13,7 @@
             atBatOver = false;
             this.game = game;
             batter = GetBatter();
+            pitcher = GetPitcher();
             count = new Count();
             Console.WriteLine(AnnounceAtBat());
         }
@@ -80,23 +82,29 @@
         private Batter GetBatter()
         {
             Lineup lu = game.topInning ? game.awayTeam : game.homeTeam;
-            Batter currentBatter = lu.batters[lu.batterNum - 1];
+            Batter currentBatter = lu.batters[lu.currentBatter - 1];
             
-            lu.batterNum++;
-            if (lu.batterNum > 9)
+            lu.currentBatter++;
+            if (lu.currentBatter > 9)
             {
-                lu.batterNum = 1;
+                lu.currentBatter = 1;
             }
 
             return currentBatter;
         }
 
+        private Pitcher GetPitcher()
+        {
+            return game.topInning ? game.homeTeam.pitcher : game.awayTeam.pitcher;
+        }
+
         private string AnnounceAtBat() 
         {
             string state = "Player #" + batter.player.playerNumber;
-            state += ", batting " + batter.spotInLineup;
-            state += " on the " + (batter.homeTeam ? "home" : "away") + " team ";
-            state += "is up with ";
+            state += " batting " + batter.spotInLineup;
+            state += " on the " + (batter.homeTeam ? "home" : "away") + " team"; 
+            state += " is facing pitcher #" + pitcher.player.playerNumber;
+            state += ", is up with ";
             state += game.runners.Count + " runners on and ";
             state += game.inning.outs + " outs";
             return state;
