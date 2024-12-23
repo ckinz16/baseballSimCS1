@@ -6,7 +6,7 @@
         private readonly static int swingPct = 50;
         private readonly static int contactPct = 80;
         private readonly static int fairBallPct = 70;
-        private readonly static int hitPct = 30;
+        private readonly static int hitPct = 45;
         private readonly static int strikePct = 60;
         private readonly static double doublePct = 5;
         private readonly static double triplePct = 1;
