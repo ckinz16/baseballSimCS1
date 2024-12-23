@@ -34,7 +34,9 @@
             SINGLE,
             DOUBLE,
             TRIPLE,
-            HOMERUN
+            HOMERUN,
+            WALK,
+            HITBYPITCH,
         }
 
         public static Dictionary<HitType, int> hitTypeToNumBasesDict = new()

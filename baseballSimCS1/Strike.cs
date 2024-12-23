@@ -5,7 +5,7 @@ namespace baseballSimCS1
         public Strike(AtBat ab, Type type)
         {
             ab.count.AddStrike();
-            Console.WriteLine($"{(type == Type.FOUL ? "Foul ball" : "Strike")}, {ab.count.GetCount()}");
+            Console.WriteLine($"{(type == Type.FOUL ? "Foul ball" : (type == Type.SWINGING ? "Swinging" : "Taken") + " Strike")}, {ab.count.GetCount()}");
             if (ab.count.strikes == 3)
             {
                 if (type == Type.SWINGING)

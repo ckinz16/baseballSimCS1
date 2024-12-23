@@ -104,11 +104,54 @@
             string state = "Player #" + batter.player.playerNumber;
             state += " batting " + batter.spotInLineup;
             state += " on the " + (batter.homeTeam ? "home" : "away") + " team";
-            state += " is facing pitcher #" + pitcher.player.playerNumber;
-            state += ", is up with ";
-            state += game.runners.Count + " runners on and ";
-            state += game.inning.outs + " outs";
+            state += " is facing pitcher #" + pitcher.player.playerNumber + ". ";
+            state += GetRunnersStr();
+            state += ". " + game.inning.outs + " outs";
             return state;
+        }
+
+        private string GetRunnersStr()
+        {
+            string runnerStr;
+            List<string> lstRunnersOnBase;
+            if (game.runners.Count == 0)
+            {
+                runnerStr = "No runners on";
+            }
+            else if (game.runners.Count == 3)
+            {
+                runnerStr = "Bases are loaded";
+            }
+            else
+            {
+                runnerStr = ((game.runners.Count == 1) ? "Runner " : "Runners ") + "on ";
+                lstRunnersOnBase = new();
+                List<Runner> orderedRunners = (List<Runner>)game.runners.OrderBy(x => x.baseNum).ToList();
+                foreach (Runner runner in orderedRunners)
+                {
+                    switch (runner.baseNum)
+                    {
+                        case 1:
+                            lstRunnersOnBase.Add("1st");
+                            break;
+                        case 2:
+                            lstRunnersOnBase.Add("2nd");
+                            break;
+                        case 3:
+                            lstRunnersOnBase.Add("3rd");
+                            break;
+                    }
+                }
+
+                if (lstRunnersOnBase.Count > 1)
+                {
+                    lstRunnersOnBase[0] += " and";
+                }
+
+                runnerStr += String.Join(" ", lstRunnersOnBase);
+            }
+
+            return runnerStr;
         }
     }
 }
