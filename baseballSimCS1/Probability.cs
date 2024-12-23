@@ -1,6 +1,6 @@
 ﻿namespace baseballSimCS1
 {
-    internal class Probability
+    internal static class Probability
     {
         private readonly static Random rand = new();
         private readonly static int swingPct = 50;
