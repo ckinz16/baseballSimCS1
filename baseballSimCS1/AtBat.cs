@@ -112,46 +112,31 @@
 
         private string GetRunnersStr()
         {
-            string runnerStr;
-            List<string> lstRunnersOnBase;
             if (game.runners.Count == 0)
             {
-                runnerStr = "No runners on";
+                return "No runners on";
             }
-            else if (game.runners.Count == 3)
+
+            if (game.runners.Count == 3)
             {
-                runnerStr = "Bases are loaded";
-            }
-            else
-            {
-                runnerStr = ((game.runners.Count == 1) ? "Runner " : "Runners ") + "on ";
-                lstRunnersOnBase = new();
-                List<Runner> orderedRunners = (List<Runner>)game.runners.OrderBy(x => x.baseNum).ToList();
-                foreach (Runner runner in orderedRunners)
-                {
-                    switch (runner.baseNum)
-                    {
-                        case 1:
-                            lstRunnersOnBase.Add("1st");
-                            break;
-                        case 2:
-                            lstRunnersOnBase.Add("2nd");
-                            break;
-                        case 3:
-                            lstRunnersOnBase.Add("3rd");
-                            break;
-                    }
-                }
-
-                if (lstRunnersOnBase.Count > 1)
-                {
-                    lstRunnersOnBase[0] += " and";
-                }
-
-                runnerStr += String.Join(" ", lstRunnersOnBase);
+                return "Bases are loaded";
             }
 
-            return runnerStr;
+            var baseNames = new[] { "1st", "2nd", "3rd" };
+            var runnersOnBase = game.runners
+                .OrderBy(r => r.baseNum)
+                .Select(r => baseNames[r.baseNum - 1])
+                .ToList();
+
+            string prefix = game.runners.Count == 1 ? "Runner on " : "Runners on ";
+            string joinedRunners = runnersOnBase.Count > 1
+                ? runnersOnBase.First() + " and " + runnersOnBase.Last()
+                : runnersOnBase.First();
+
+            return prefix + joinedRunners;
         }
+
     }
+
+
 }
