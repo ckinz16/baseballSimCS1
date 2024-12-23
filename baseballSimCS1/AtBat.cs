@@ -122,8 +122,8 @@
                 return "Bases are loaded";
             }
 
-            var baseNames = new[] { "1st", "2nd", "3rd" };
-            var runnersOnBase = game.runners
+            List<string> baseNames = new(){ "1st", "2nd", "3rd" };
+            List<string> runnersOnBase = game.runners
                 .OrderBy(r => r.baseNum)
                 .Select(r => baseNames[r.baseNum - 1])
                 .ToList();
