@@ -29,6 +29,21 @@
             DESIGNATEDHITTER,
         }
 
+        public static string GetPositionAbbr(Position position) => position switch
+        {
+            Position.PITCHER => "P",
+            Position.CATCHER => "C",
+            Position.FIRSTBASE => "1B",
+            Position.SECONDBASE => "2B",
+            Position.THIRDBASE => "3B",
+            Position.SHORTSTOP => "SS",
+            Position.LEFTFIELD => "LF",
+            Position.CENTERFIELD => "CF",
+            Position.RIGHTFIELD => "RF",
+            Position.DESIGNATEDHITTER => "DH",
+            _ => position.ToString(),
+        };
+
         public static Dictionary<int, Position> posNumToPosTypeDict = new()
         {
             {1, Position.PITCHER},

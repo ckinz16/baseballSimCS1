@@ -15,11 +15,10 @@ for (int i = 0; i < games; i++)
     Rng.Init(seed);
     Score.Reset();
 
+    if (i > 0) Console.WriteLine();
     Console.WriteLine($"=== Game {i + 1} of {games} | SEED {seed} ===");
     Game game = new();
     game.PlayBall();
-    Console.WriteLine($"FINAL (seed {seed}): {Score.GetScoreStr()}");
-    Console.WriteLine();
 }
 
 static int? ParseInt(string? value) =>

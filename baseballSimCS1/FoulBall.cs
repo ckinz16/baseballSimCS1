@@ -16,7 +16,7 @@ namespace baseballSimCS1
             }
             else
             {
-                Console.WriteLine($"Foul ball, count remains {ab.count.GetCount()}");
+                Console.WriteLine($"    Foul, {ab.count.GetCount()}");
             }
         }
     }

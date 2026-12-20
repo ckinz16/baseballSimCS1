@@ -28,7 +28,7 @@ namespace baseballSimCS1
 
         public string GetCount()
         {
-            return $"Count is {balls}-{strikes}";
+            return $"{balls}-{strikes}";
         }
     }
 }
