@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -28,65 +27,34 @@ namespace baseballSimCS1
             resultType = type;
             numOuts = game.inning.outs;
             this.scoredRunner = scoredRunner;
-            Console.WriteLine(this.GetResultStr());
+            Console.WriteLine(GetResultStr(game));
         }
 
-        private string GetResultStr()
+        // Outcome lines sit two spaces in, under the at-bat; pitches sit four spaces in.
+        private string GetResultStr(Game game)
         {
-            int playerNumer = scoredRunner != null ? scoredRunner.player.playerNumber : batter.player.playerNumber;
-            string resStr = "Player #" + playerNumer + " on the ";
-            resStr += (batter.homeTeam ? "home" : "away") + " team ";
-
-            switch (this.resultType)
+            string outs = $", {OutsStr(numOuts)}";
+            return resultType switch
             {
-                case Type.SINGLE:
-                    resStr += "hit a SINGLE";
-                    break;
-                case Type.DOUBLE:
-                    resStr += "hit a DOUBLE";
-                    break;
-                case Type.TRIPLE:
-                    resStr += "hit a TRIPLE";
-                    break;
-                case Type.HOMERUN:
-                    resStr += "hit a HOMERUN";
-                    break;
-                case Type.OUT:
-                    resStr += "got OUT";
-                    break;
-                case Type.DOUBLEPLAY:
-                    resStr += "hit into a DOUBLE PLAY";
-                    break;
-                case Type.TRIPLEPLAY:
-                    resStr += "hit into a TRIPLE PLAY";
-                    break;
-                case Type.WALK:
-                    resStr += "WALKED";
-                    break;
-                case Type.HITBYPITCH:
-                    resStr += "was HIT BY PITCH";
-                    break;
-                case Type.STRIKEOUTSWINGING:
-                    resStr += "STRUCK OUT SWINGING";
-                    break;
-                case Type.STRIKEOUTLOOKING:
-                    resStr += "STRUCK OUT LOOKING";
-                    break;
-                case Type.RUNSCORED:
-                    resStr += "has SCORED \n";
-                    resStr += "Score is now " + Score.GetScoreStr();
-                    break;
-                default:
-                    break;
-            }
-
-            if (this.numOuts == 3)
-            {
-                resStr += " - 3 OUTS";
-            }
-
-            return resStr;
+                Type.SINGLE => "  Single",
+                Type.DOUBLE => "  Double",
+                Type.TRIPLE => "  Triple",
+                Type.HOMERUN => "  HOME RUN",
+                Type.WALK => "  Walk",
+                Type.HITBYPITCH => "  Hit by pitch",
+                Type.OUT => "  Out on a ball in play" + outs,
+                Type.DOUBLEPLAY => "  Double play" + outs,
+                Type.TRIPLEPLAY => "  Triple play" + outs,
+                Type.STRIKEOUTSWINGING => "  Strikeout swinging" + outs,
+                Type.STRIKEOUTLOOKING => "  Strikeout looking" + outs,
+                Type.RUNSCORED => $"  * RUN: #{scoredRunner?.player.playerNumber} scores. {game.GetScoreStr()}",
+                _ => "  " + resultType,
+            };
         }
+
+        public static string OutsStr(int outs) => outs == 1 ? "1 out" : $"{outs} outs";
+
+        public bool IsHit() => resultType is Type.SINGLE or Type.DOUBLE or Type.TRIPLE or Type.HOMERUN;
 
         public enum Type
         {

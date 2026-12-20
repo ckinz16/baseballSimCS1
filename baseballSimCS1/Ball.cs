@@ -5,10 +5,14 @@ namespace baseballSimCS1
         public Ball(AtBat ab)
         {
             ab.count.AddBall();
-            Console.WriteLine($"Ball, {ab.count.GetCount()}");
             if (ab.count.balls == 4)
             {
+                // Ball four goes straight to the walk line.
                 _ = new Walk(ab);
+            }
+            else
+            {
+                Console.WriteLine($"    Ball, {ab.count.GetCount()}");
             }
         }
     }

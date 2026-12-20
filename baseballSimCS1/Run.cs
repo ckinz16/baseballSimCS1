@@ -10,13 +10,11 @@ namespace baseballSimCS1
     {
         public Run(Game game, Batter batter)
         {
+            // The game-over check happens in Runner once the whole play is resolved,
+            // so every run on the play is recorded and the game ends only once.
             if (batter.homeTeam)
             {
                 Score.homeScore++;
-                if (game.GameIsOver())
-                {
-                    game.EndGame();
-                }
             }
             else
             {

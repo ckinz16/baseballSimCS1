@@ -33,12 +33,6 @@ namespace baseballSimCS1
             // Assign last player as DH
             players[9].position = Player.Position.DESIGNATEDHITTER;
 
-            Console.WriteLine("Player assignment for " + (homeTeam ? "home" : "away") + " team");
-            players.ForEach(p =>
-            {
-                Console.WriteLine("Player #" + p.playerNumber + " is playing " + p.position);
-            });
-
             return players;
         }
 
@@ -55,6 +49,13 @@ namespace baseballSimCS1
             }
 
             return batters;
+        }
+
+        /// <summary>One line, in batting order: "Away lineup: #4 SS, #31 1B, ...; P #81"</summary>
+        public string GetLineupStr()
+        {
+            string order = string.Join(", ", batters.Select(b => $"#{b.player.playerNumber} {Player.GetPositionAbbr(b.player.position)}"));
+            return $"{roster.teamName} lineup: {order}; P #{pitcher.player.playerNumber}";
         }
 
         private Pitcher GetPitcher()

@@ -16,10 +16,15 @@
 
         public Game()
         {
-            homeTeamRoster = new Roster("HomeTeamName", true);
-            awayTeamRoster = new Roster("AwayTeamName", false);
+            // Team names are shown in every score line and the line score.
+            homeTeamRoster = new Roster("Home", true);
+            awayTeamRoster = new Roster("Away", false);
             homeTeam = new Lineup(homeTeamRoster);
             awayTeam = new Lineup(awayTeamRoster);
+
+            Console.WriteLine($"{awayTeamRoster.teamName} at {homeTeamRoster.teamName}");
+            Console.WriteLine(awayTeam.GetLineupStr());
+            Console.WriteLine(homeTeam.GetLineupStr());
 
             inningNum = 0;
             topInning = false;
@@ -59,20 +64,58 @@
                 );
         }
 
+        public string GetScoreStr()
+        {
+            return $"{awayTeamRoster.teamName} {Score.awayScore}, {homeTeamRoster.teamName} {Score.homeScore}";
+        }
+
         public void EndGame()
         {
-            gameIsOver = true;
-            Console.WriteLine("Game Over");
-            Console.WriteLine(Inning.GetCurrentInningStr(inningNum, topInning));
-            Console.WriteLine("Home Team: " + Score.homeScore);
-            Console.WriteLine("Away Team: " + Score.awayScore);
-            Console.WriteLine(((Score.homeScore > Score.awayScore) ? "Home" : "Away") + " Team Wins");
-
-            foreach (Result result in results)
+            if (gameIsOver)
             {
-                int playerNumber = result.scoredRunner != null ? result.scoredRunner.player.playerNumber : result.batter.player.playerNumber;
-                Console.WriteLine(result.topInning + " " + result.inningNum + " " + playerNumber + " " + result.resultType);
+                return;
             }
+            gameIsOver = true;
+
+            string winner = Score.homeScore > Score.awayScore ? homeTeamRoster.teamName : awayTeamRoster.teamName;
+            Console.WriteLine();
+            Console.WriteLine($"FINAL (seed {Rng.Seed}): {GetScoreStr()}. {winner} wins.");
+            Console.WriteLine();
+            Console.WriteLine(GetLineScore());
+        }
+
+        /// <summary>
+        /// Runs per inning plus R and H. X marks a half-inning the home team didn't need to bat.
+        /// </summary>
+        public string GetLineScore()
+        {
+            bool homeBattedLast = !topInning;
+            int nameWidth = Math.Max(awayTeamRoster.teamName.Length, homeTeamRoster.teamName.Length);
+
+            string Row(string name, bool home)
+            {
+                string row = name.PadRight(nameWidth);
+                for (int i = 1; i <= inningNum; i++)
+                {
+                    bool batted = !home || i < inningNum || homeBattedLast;
+                    string cell = batted
+                        ? results.Count(r => r.resultType == Result.Type.RUNSCORED && r.inningNum == i && r.batter.homeTeam == home).ToString()
+                        : "X";
+                    row += cell.PadLeft(3);
+                }
+                int runs = home ? Score.homeScore : Score.awayScore;
+                int hits = results.Count(r => r.IsHit() && r.batter.homeTeam == home);
+                return row + "  " + runs.ToString().PadLeft(3) + hits.ToString().PadLeft(3);
+            }
+
+            string header = "".PadRight(nameWidth);
+            for (int i = 1; i <= inningNum; i++)
+            {
+                header += i.ToString().PadLeft(3);
+            }
+            header += "  " + "R".PadLeft(3) + "H".PadLeft(3);
+
+            return string.Join(Environment.NewLine, header, Row(awayTeamRoster.teamName, false), Row(homeTeamRoster.teamName, true));
         }
     }
 }

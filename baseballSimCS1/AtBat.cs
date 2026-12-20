@@ -101,25 +101,21 @@
 
         private string AnnounceAtBat()
         {
-            string state = "Player #" + batter.player.playerNumber;
-            state += " batting " + batter.spotInLineup;
-            state += " on the " + (batter.homeTeam ? "home" : "away") + " team";
-            state += " is facing pitcher #" + pitcher.player.playerNumber + ". ";
-            state += GetRunnersStr();
-            state += ". " + game.inning.outs + " outs";
-            return state;
+            // e.g. "#4 SS vs. P #17 | Runner on 1st, 1 out"
+            string batterStr = $"#{batter.player.playerNumber} {Player.GetPositionAbbr(batter.player.position)}";
+            return $"{batterStr} vs. P #{pitcher.player.playerNumber} | {GetRunnersStr()}, {Result.OutsStr(game.inning.outs)}";
         }
 
         private string GetRunnersStr()
         {
             if (game.runners.Count == 0)
             {
-                return "No runners on";
+                return "Bases empty";
             }
 
             if (game.runners.Count == 3)
             {
-                return "Bases are loaded";
+                return "Bases loaded";
             }
 
             List<string> baseNames = new(){ "1st", "2nd", "3rd" };

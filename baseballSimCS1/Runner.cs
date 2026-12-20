@@ -44,6 +44,12 @@
             {
                 game.runners.Remove(runner);
             }
+
+            // Walk-off: check once, after every run on the play has scored.
+            if (scoredRunners.Count > 0 && game.GameIsOver())
+            {
+                game.EndGame();
+            }
         }
 
         private void AdvanceOnlyForcedRunners(List<Runner> runners)

@@ -23,13 +23,25 @@ namespace baseballSimCS1
             // Clear the bases
             game.runners = new();
 
-            string inningStr = (game.topInning ? "Top of the " : "Bottom of the ") + game.inningNum + " inning | SCORE is " + Score.awayScore + "-" + Score.homeScore;
-            Console.WriteLine(inningStr);
+            Console.WriteLine();
+            Console.WriteLine($"--- {GetCurrentInningStr(game.inningNum, game.topInning)} | {game.GetScoreStr()} ---");
         }
 
         public static string GetCurrentInningStr(int inningNum, bool topInning)
         {
-            return (topInning ? "Top" : "Bottom") + " of the " + inningNum + " inning";
+            return (topInning ? "Top" : "Bottom") + " of the " + Ordinal(inningNum);
+        }
+
+        public static string Ordinal(int n)
+        {
+            string suffix = (n % 100) is 11 or 12 or 13 ? "th" : (n % 10) switch
+            {
+                1 => "st",
+                2 => "nd",
+                3 => "rd",
+                _ => "th",
+            };
+            return n + suffix;
         }
     }
 }
