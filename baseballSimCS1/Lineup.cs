@@ -23,7 +23,7 @@ namespace baseballSimCS1
 
         private List<Player> AssignPositions(List<Player> players)
         {
-            List<int> randomNumbers = Enumerable.Range(1, 9).OrderBy(_ => Guid.NewGuid()).ToList();
+            List<int> randomNumbers = Enumerable.Range(1, 9).OrderBy(_ => Rng.Random.Next()).ToList();
             // Randomly assign 9 positions to first 9 players
             for (int i = 0; i < 9; i++)
             {

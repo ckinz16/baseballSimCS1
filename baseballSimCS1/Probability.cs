@@ -2,7 +2,7 @@
 {
     internal static class Probability
     {
-        private readonly static Random rand = new();
+        private static Random rand => Rng.Random;
         private readonly static int swingPct = 50;
         private readonly static int contactPct = 80;
         private readonly static int fairBallPct = 70;

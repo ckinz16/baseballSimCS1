@@ -1,0 +1,77 @@
+name: Simulate
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Seed to replay (leave blank for a random game)'
+        required: false
+        default: ''
+      games:
+        description: 'Number of games (game N uses seed + N - 1)'
+        required: false
+        default: '1'
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Build
+        run: dotnet build baseballSimCS1/baseballSimCS1.csproj -c Release
+
+      - name: Run sim
+        # Guards against a game that never ends (e.g. an infinite loop bug).
+        timeout-minutes: 3
+        env:
+          SIM_SEED: ${{ inputs.seed }}
+          SIM_GAMES: ${{ inputs.games }}
+        run: |
+          set -o pipefail
+          dotnet run --project baseballSimCS1/baseballSimCS1.csproj -c Release --no-build | tee sim-output.txt
+
+      - name: Write summary
+        if: ${{ !cancelled() }}
+        run: |
+          touch sim-output.txt
+          {
+            echo "## ⚾ Baseball sim"
+            echo
+            if grep -q '^FINAL' sim-output.txt; then
+              grep '^FINAL' sim-output.txt | sed 's/^/- **/; s/$/**/'
+            else
+              echo "**No final score: the sim did not finish (crash or timeout).**"
+              grep 'SEED' sim-output.txt | sed 's/^/- /' || true
+            fi
+            echo
+            echo "To replay a game: Actions → Simulate → Run workflow, and enter its seed."
+            echo
+            echo "### Play-by-play"
+            echo
+            echo '```text'
+            # The step summary is capped at 1 MiB; the full log is in the artifact.
+            head -c 900000 sim-output.txt
+            if [ "$(wc -c < sim-output.txt)" -gt 900000 ]; then
+              echo
+              echo "... output truncated, download the sim-output artifact for the rest ..."
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload full output
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sim-output
+          path: sim-output.txt
