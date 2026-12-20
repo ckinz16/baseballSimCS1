@@ -21,7 +21,7 @@ namespace baseballSimCS1
             this.homeTeam = homeTeam;
             awayTeam = !homeTeam;
             takenPlayerNumbers = new();
-            random = new();
+            random = Rng.Random;
             players = CreatePlayers();
         }
 

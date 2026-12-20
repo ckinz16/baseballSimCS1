@@ -11,6 +11,12 @@ namespace baseballSimCS1
         public static int homeScore = 0;
         public static int awayScore = 0;
 
+        public static void Reset()
+        {
+            homeScore = 0;
+            awayScore = 0;
+        }
+
         public static string GetScore()
         {
             return $"{awayScore}-{homeScore}";
