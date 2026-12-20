@@ -1,0 +1,14 @@
+# baseballSimCS1
+
+A C# console baseball simulator. Work is tracked in Jira project **BBCS** (site connerkinsner.atlassian.net); "bbcs3" means issue BBCS-3. Prefix commit messages and PR titles with the issue key, e.g. `BBCS-3: each Game owns its score`.
+
+## Jira workflow
+
+- Don't move a story to **Done** until its pull request has been merged. Before the merge, leave it in its current status (or In Progress / In Review); a comment linking the PR is fine.
+
+## Build and run
+
+- Project: `baseballSimCS1/baseballSimCS1.csproj`, targeting .NET 6 (CI uses `actions/setup-dotnet` with 6.0.x).
+- Run: `dotnet run --project baseballSimCS1/baseballSimCS1.csproj -- [seed] [games]`, or set `SIM_SEED` / `SIM_GAMES`. Game *i* uses seed `seed + i`, so output is deterministic for a given seed.
+- With only a newer SDK installed, set `DOTNET_ROLL_FORWARD=Major` to run the net6.0 build.
+- For a change that shouldn't alter behavior, compare the output for the same seeds before and after; it should be byte-identical.
