@@ -9,6 +9,8 @@ namespace baseballSimCS1
         public readonly List<Batter> batters;
         public readonly Pitcher pitcher;
         public int currentBatter;
+        // Runs this team has scored in its game. Each Game builds new lineups, so this starts at 0.
+        public int runs;
 
         public Lineup(Roster roster)
         {

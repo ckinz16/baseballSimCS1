@@ -13,7 +13,6 @@ for (int i = 0; i < games; i++)
     // Game i uses baseSeed + i, so any single game can be replayed on its own.
     int seed = unchecked(baseSeed + i);
     Rng.Init(seed);
-    Score.Reset();
 
     if (i > 0) Console.WriteLine();
     Console.WriteLine($"=== Game {i + 1} of {games} | SEED {seed} ===");

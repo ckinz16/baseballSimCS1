@@ -14,6 +14,9 @@
         public Lineup awayTeam;
         public bool gameIsOver = false;
 
+        public int HomeScore => homeTeam.runs;
+        public int AwayScore => awayTeam.runs;
+
         public Game()
         {
             // Team names are shown in every score line and the line score.
@@ -55,18 +58,18 @@
                 // Home Team wins
                 (
                     ((topInning && inning.outs == 3) || !topInning) &&
-                    Score.homeScore > Score.awayScore
+                    HomeScore > AwayScore
                 )
                 ||
                 // Away Team wins
                 (
-                    inningNum >= 9 && !topInning && inning.outs == 3 && Score.awayScore > Score.homeScore
+                    inningNum >= 9 && !topInning && inning.outs == 3 && AwayScore > HomeScore
                 );
         }
 
         public string GetScoreStr()
         {
-            return $"{awayTeamRoster.teamName} {Score.awayScore}, {homeTeamRoster.teamName} {Score.homeScore}";
+            return $"{awayTeamRoster.teamName} {AwayScore}, {homeTeamRoster.teamName} {HomeScore}";
         }
 
         public void EndGame()
@@ -77,7 +80,7 @@
             }
             gameIsOver = true;
 
-            string winner = Score.homeScore > Score.awayScore ? homeTeamRoster.teamName : awayTeamRoster.teamName;
+            string winner = HomeScore > AwayScore ? homeTeamRoster.teamName : awayTeamRoster.teamName;
             Console.WriteLine();
             Console.WriteLine($"FINAL (seed {Rng.Seed}): {GetScoreStr()}. {winner} wins.");
             Console.WriteLine();
@@ -103,7 +106,7 @@
                         : "X";
                     row += cell.PadLeft(3);
                 }
-                int runs = home ? Score.homeScore : Score.awayScore;
+                int runs = home ? HomeScore : AwayScore;
                 int hits = results.Count(r => r.IsHit() && r.batter.homeTeam == home);
                 return row + "  " + runs.ToString().PadLeft(3) + hits.ToString().PadLeft(3);
             }
