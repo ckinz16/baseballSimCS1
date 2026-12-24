@@ -1,29 +1,31 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace baseballSimCS1
+﻿namespace baseballSimCS1
 {
     internal class Count
     {
         public int balls;
         public int strikes;
-        public Count()
-        {
-            balls = 0;
-            strikes = 0;
-        }
 
-        public void AddStrike()
+        /// <summary>Returns true if this was strike three.</summary>
+        public bool AddStrike()
         {
             strikes++;
+            return strikes == 3;
         }
 
-        public void AddBall()
+        /// <summary>Returns true if this was ball four.</summary>
+        public bool AddBall()
         {
             balls++;
+            return balls == 4;
+        }
+
+        /// <summary>A foul is a strike, except that it can't be strike three.</summary>
+        public void AddFoul()
+        {
+            if (strikes < 2)
+            {
+                strikes++;
+            }
         }
 
         public string GetCount()

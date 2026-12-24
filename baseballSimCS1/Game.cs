@@ -1,4 +1,6 @@
-﻿namespace baseballSimCS1
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace baseballSimCS1
 {
     internal class Game
     {
@@ -36,22 +38,126 @@
             results = new();
 
             AnnounceHalfInning();
-            ab = new(this);
+            StartNextAtBat();
         }
 
         public void PlayBall()
         {
             while (!gameIsOver)
             {
-                // All game logic happens here
-                // This instance of ab is reset upon new at bats
-                ab.Pitch();
+                bool atBatOver = false;
+                while (!atBatOver)
+                {
+                    atBatOver = ApplyPitch(ab.Pitch());
+                }
 
+                if (!gameIsOver)
+                {
+                    StartNextAtBat();
+                }
+            }
+        }
+
+        [MemberNotNull(nameof(ab))]
+        private void StartNextAtBat()
+        {
+            Lineup batting = topInning ? awayTeam : homeTeam;
+            Lineup fielding = topInning ? homeTeam : awayTeam;
+            ab = new AtBat(batting.NextBatter(), fielding.pitcher);
+
+            // e.g. "#4 SS vs. P #17 | Runner on 1st, 1 out"
+            Player batter = ab.batter.player;
+            Console.WriteLine($"#{batter.playerNumber} {Player.GetPositionAbbr(batter.position)} vs. P #{ab.pitcher.player.playerNumber} | {bases.GetDescription()}, {Result.OutsStr(inning.outs)}");
+        }
+
+        /// <summary>The one place a pitch changes the game. Returns true if it ended the at-bat.</summary>
+        private bool ApplyPitch(PitchResult pitch)
+        {
+            switch (pitch.Type)
+            {
+                // Ball four and strike three go straight to the walk or strikeout line.
+                case PitchType.BALL:
+                    if (ab.count.AddBall())
+                    {
+                        RecordWalk();
+                        return true;
+                    }
+                    AnnouncePitch("Ball");
+                    return false;
+
+                case PitchType.CALLEDSTRIKE:
+                    if (ab.count.AddStrike())
+                    {
+                        RecordOut(Result.Type.STRIKEOUTLOOKING);
+                        return true;
+                    }
+                    AnnouncePitch("Called strike");
+                    return false;
+
+                case PitchType.SWINGINGSTRIKE:
+                    if (ab.count.AddStrike())
+                    {
+                        RecordOut(Result.Type.STRIKEOUTSWINGING);
+                        return true;
+                    }
+                    AnnouncePitch("Swinging strike");
+                    return false;
+
+                case PitchType.FOUL:
+                    ab.count.AddFoul();
+                    AnnouncePitch("Foul");
+                    return false;
+
+                case PitchType.OUTINPLAY:
+                    RecordOut(Result.Type.OUT);
+                    return true;
+
+                case PitchType.HIT:
+                    RecordHit(pitch.HitType!.Value);
+                    return true;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(pitch), pitch, null);
+            }
+        }
+
+        private void AnnouncePitch(string pitch)
+        {
+            Console.WriteLine($"    {pitch}, {ab.count.GetCount()}");
+        }
+
+        private void RecordHit(HitType type)
+        {
+            results.Add(new Result(this, type.GetResultType()));
+            ScoreRuns(bases.AdvanceAll(ab.batter, type.GetNumBases()));
+        }
+
+        private void RecordWalk()
+        {
+            results.Add(new Result(this, Result.Type.WALK));
+            ScoreRuns(bases.AdvanceForced(ab.batter));
+        }
+
+        private void RecordOut(Result.Type type)
+        {
+            inning.outs++;
+            results.Add(new Result(this, type));
+
+            if (inning.outs == 3)
+            {
+                if (GameIsOver())
+                {
+                    EndGame();
+                }
+                else
+                {
+                    StartNextHalfInning();
+                }
             }
         }
 
         /// <summary>Flips top/bottom (moving to the next inning after a bottom half) and clears outs and bases.</summary>
-        public void StartNextHalfInning()
+        private void StartNextHalfInning()
         {
             if (!topInning)
             {
@@ -66,7 +172,7 @@
         }
 
         /// <summary>Scores every runner who came home on a play, then checks once for a walk-off.</summary>
-        public void ScoreRuns(List<Batter> scoredRunners)
+        private void ScoreRuns(List<Batter> scoredRunners)
         {
             foreach (Batter runner in scoredRunners)
             {
@@ -115,7 +221,7 @@
             return $"{awayTeamRoster.teamName} {AwayScore}, {homeTeamRoster.teamName} {HomeScore}";
         }
 
-        public void EndGame()
+        private void EndGame()
         {
             if (gameIsOver)
             {

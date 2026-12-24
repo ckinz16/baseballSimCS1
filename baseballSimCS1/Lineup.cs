@@ -23,6 +23,20 @@ namespace baseballSimCS1
             currentBatter = 1;
         }
 
+        /// <summary>Returns the batter who is due up and moves the order along.</summary>
+        public Batter NextBatter()
+        {
+            Batter batter = batters[currentBatter - 1];
+
+            currentBatter++;
+            if (currentBatter > 9)
+            {
+                currentBatter = 1;
+            }
+
+            return batter;
+        }
+
         private List<Player> AssignPositions(List<Player> players)
         {
             List<int> randomNumbers = Enumerable.Range(1, 9).OrderBy(_ => Rng.Random.Next()).ToList();
