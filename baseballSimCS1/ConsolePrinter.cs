@@ -122,6 +122,8 @@ namespace baseballSimCS1
             AtBatResult.HOMERUN => "HOME RUN",
             AtBatResult.WALK => "Walk",
             AtBatResult.OUT => $"Out on a ball in play, {GetOutsStr(outs)}",
+            AtBatResult.DOUBLEPLAY => $"Double play, {GetOutsStr(outs)}",
+            AtBatResult.TRIPLEPLAY => $"Triple play, {GetOutsStr(outs)}",
             AtBatResult.STRIKEOUTSWINGING => $"Strikeout swinging, {GetOutsStr(outs)}",
             AtBatResult.STRIKEOUTLOOKING => $"Strikeout looking, {GetOutsStr(outs)}",
             _ => result.ToString(),
