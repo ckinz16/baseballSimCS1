@@ -19,12 +19,12 @@ namespace baseballSimCS1
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         };
 
-        public static Result.Type GetResultType(this HitType type) => type switch
+        public static AtBatResult GetAtBatResult(this HitType type) => type switch
         {
-            HitType.SINGLE => Result.Type.SINGLE,
-            HitType.DOUBLE => Result.Type.DOUBLE,
-            HitType.TRIPLE => Result.Type.TRIPLE,
-            HitType.HOMERUN => Result.Type.HOMERUN,
+            HitType.SINGLE => AtBatResult.SINGLE,
+            HitType.DOUBLE => AtBatResult.DOUBLE,
+            HitType.TRIPLE => AtBatResult.TRIPLE,
+            HitType.HOMERUN => AtBatResult.HOMERUN,
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         };
     }

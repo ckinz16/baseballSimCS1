@@ -10,5 +10,7 @@ A C# console baseball simulator. Work is tracked in Jira project **BBCS** (site 
 
 - Project: `baseballSimCS1/baseballSimCS1.csproj`, targeting .NET 6 (CI uses `actions/setup-dotnet` with 6.0.x).
 - Run: `dotnet run --project baseballSimCS1/baseballSimCS1.csproj -- [seed] [games]`, or set `SIM_SEED` / `SIM_GAMES`. Game *i* uses seed `seed + i`, so output is deterministic for a given seed.
+- Add `--averages` to play the games silently and print only runs/game, hits/game, K% and BB%, e.g. `-- 1 5000 --averages`.
+- `Game` never writes to the console. It emits `GameEvent`s, and `ConsolePrinter` turns them into text.
 - With only a newer SDK installed, set `DOTNET_ROLL_FORWARD=Major` to run the net6.0 build.
 - For a change that shouldn't alter behavior, compare the output for the same seeds before and after; it should be byte-identical.

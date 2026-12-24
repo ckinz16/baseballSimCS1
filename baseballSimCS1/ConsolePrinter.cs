@@ -1,0 +1,149 @@
+namespace baseballSimCS1
+{
+    /// <summary>
+    /// Turns one game's events into play-by-play text. Pass Print to a Game as its onEvent.
+    /// </summary>
+    internal class ConsolePrinter
+    {
+        private string awayName = "";
+        private string homeName = "";
+
+        // Outcome lines sit two spaces in, under the at-bat; pitches sit four spaces in.
+        public void Print(GameEvent gameEvent)
+        {
+            switch (gameEvent)
+            {
+                case GameStarted e:
+                    awayName = e.Away.roster.teamName;
+                    homeName = e.Home.roster.teamName;
+                    Console.WriteLine($"{awayName} at {homeName}");
+                    Console.WriteLine(GetLineupStr(e.Away));
+                    Console.WriteLine(GetLineupStr(e.Home));
+                    break;
+
+                case HalfInningStarted e:
+                    Console.WriteLine();
+                    Console.WriteLine($"--- {GetCurrentInningStr(e.InningNum, e.TopInning)} | {GetScoreStr(e.AwayScore, e.HomeScore)} ---");
+                    break;
+
+                case AtBatStarted e:
+                    // e.g. "#4 SS vs. P #17 | Runner on 1st, 1 out"
+                    Console.WriteLine($"{GetPlayerStr(e.Batter.player)} vs. P #{e.Pitcher.player.playerNumber} | {e.BasesDescription}, {GetOutsStr(e.Outs)}");
+                    break;
+
+                case PitchThrown e:
+                    // The last pitch of an at-bat goes straight to the outcome line.
+                    if (!e.EndedAtBat)
+                    {
+                        Console.WriteLine($"    {GetPitchStr(e.Type)}, {e.Balls}-{e.Strikes}");
+                    }
+                    break;
+
+                case AtBatEnded e:
+                    Console.WriteLine($"  {GetResultStr(e.Result, e.Outs)}");
+                    break;
+
+                case RunScored e:
+                    Console.WriteLine($"  * RUN: #{e.Runner.player.playerNumber} scores. {GetScoreStr(e.AwayScore, e.HomeScore)}");
+                    break;
+
+                case GameEnded e:
+                    int away = e.BoxScore.Away.Runs;
+                    int home = e.BoxScore.Home.Runs;
+                    Console.WriteLine();
+                    Console.WriteLine($"FINAL (seed {e.Seed}): {GetScoreStr(away, home)}. {(home > away ? homeName : awayName)} wins.");
+                    Console.WriteLine();
+                    Console.WriteLine(GetLineScore(e.BoxScore));
+                    break;
+            }
+        }
+
+        private string GetScoreStr(int awayScore, int homeScore)
+        {
+            return $"{awayName} {awayScore}, {homeName} {homeScore}";
+        }
+
+        /// <summary>
+        /// Runs per inning plus R and H. X marks a half-inning the home team didn't need to bat.
+        /// </summary>
+        private string GetLineScore(BoxScore boxScore)
+        {
+            // The away team bats in every inning.
+            int innings = boxScore.Away.RunsByInning.Count;
+            int nameWidth = Math.Max(awayName.Length, homeName.Length);
+
+            string Row(string name, TeamStats team)
+            {
+                string row = name.PadRight(nameWidth);
+                for (int i = 0; i < innings; i++)
+                {
+                    string cell = i < team.RunsByInning.Count ? team.RunsByInning[i].ToString() : "X";
+                    row += cell.PadLeft(3);
+                }
+                return row + "  " + team.Runs.ToString().PadLeft(3) + team.Hits.ToString().PadLeft(3);
+            }
+
+            string header = "".PadRight(nameWidth);
+            for (int i = 1; i <= innings; i++)
+            {
+                header += i.ToString().PadLeft(3);
+            }
+            header += "  " + "R".PadLeft(3) + "H".PadLeft(3);
+
+            return string.Join(Environment.NewLine, header, Row(awayName, boxScore.Away), Row(homeName, boxScore.Home));
+        }
+
+        /// <summary>One line, in batting order: "Away lineup: #4 SS, #31 1B, ...; P #81"</summary>
+        private static string GetLineupStr(Lineup lineup)
+        {
+            string order = string.Join(", ", lineup.batters.Select(b => GetPlayerStr(b.player)));
+            return $"{lineup.roster.teamName} lineup: {order}; P #{lineup.pitcher.player.playerNumber}";
+        }
+
+        private static string GetPlayerStr(Player player)
+        {
+            return $"#{player.playerNumber} {Player.GetPositionAbbr(player.position)}";
+        }
+
+        private static string GetPitchStr(PitchType type) => type switch
+        {
+            PitchType.BALL => "Ball",
+            PitchType.CALLEDSTRIKE => "Called strike",
+            PitchType.SWINGINGSTRIKE => "Swinging strike",
+            PitchType.FOUL => "Foul",
+            _ => type.ToString(),
+        };
+
+        private static string GetResultStr(AtBatResult result, int outs) => result switch
+        {
+            AtBatResult.SINGLE => "Single",
+            AtBatResult.DOUBLE => "Double",
+            AtBatResult.TRIPLE => "Triple",
+            AtBatResult.HOMERUN => "HOME RUN",
+            AtBatResult.WALK => "Walk",
+            AtBatResult.OUT => $"Out on a ball in play, {GetOutsStr(outs)}",
+            AtBatResult.STRIKEOUTSWINGING => $"Strikeout swinging, {GetOutsStr(outs)}",
+            AtBatResult.STRIKEOUTLOOKING => $"Strikeout looking, {GetOutsStr(outs)}",
+            _ => result.ToString(),
+        };
+
+        private static string GetOutsStr(int outs) => outs == 1 ? "1 out" : $"{outs} outs";
+
+        private static string GetCurrentInningStr(int inningNum, bool topInning)
+        {
+            return (topInning ? "Top" : "Bottom") + " of the " + Ordinal(inningNum);
+        }
+
+        private static string Ordinal(int n)
+        {
+            string suffix = (n % 100) is 11 or 12 or 13 ? "th" : (n % 10) switch
+            {
+                1 => "st",
+                2 => "nd",
+                3 => "rd",
+                _ => "th",
+            };
+            return n + suffix;
+        }
+    }
+}

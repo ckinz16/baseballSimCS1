@@ -27,10 +27,5 @@
                 strikes++;
             }
         }
-
-        public string GetCount()
-        {
-            return $"{balls}-{strikes}";
-        }
     }
 }
