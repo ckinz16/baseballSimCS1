@@ -29,12 +29,13 @@
             Console.WriteLine(awayTeam.GetLineupStr());
             Console.WriteLine(homeTeam.GetLineupStr());
 
+            inningNum = 1;
+            topInning = true;
+            inning = new();
             bases = new();
-            inningNum = 0;
-            topInning = false;
-            inning = new(this);
-
             results = new();
+
+            AnnounceHalfInning();
             ab = new(this);
         }
 
@@ -47,6 +48,21 @@
                 ab.Pitch();
 
             }
+        }
+
+        /// <summary>Flips top/bottom (moving to the next inning after a bottom half) and clears outs and bases.</summary>
+        public void StartNextHalfInning()
+        {
+            if (!topInning)
+            {
+                inningNum++;
+            }
+            topInning = !topInning;
+
+            inning = new();
+            bases.Clear();
+
+            AnnounceHalfInning();
         }
 
         /// <summary>Scores every runner who came home on a play, then checks once for a walk-off.</summary>
@@ -68,6 +84,12 @@
             Lineup team = runner.homeTeam ? homeTeam : awayTeam;
             team.runs++;
             results.Add(new Result(this, Result.Type.RUNSCORED, runner));
+        }
+
+        private void AnnounceHalfInning()
+        {
+            Console.WriteLine();
+            Console.WriteLine($"--- {Inning.GetCurrentInningStr(inningNum, topInning)} | {GetScoreStr()} ---");
         }
 
         public bool GameIsOver()

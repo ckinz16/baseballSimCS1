@@ -8,24 +8,7 @@ namespace baseballSimCS1
 {
     internal class Inning
     {
-        public int outs;
-        public Inning(Game game)
-        {
-            outs = 0;
-
-            if (!game.topInning)
-            {
-                game.inningNum++;
-            }
-
-            game.topInning = !game.topInning;
-
-            // Clear the bases
-            game.bases.Clear();
-
-            Console.WriteLine();
-            Console.WriteLine($"--- {GetCurrentInningStr(game.inningNum, game.topInning)} | {game.GetScoreStr()} ---");
-        }
+        public int outs = 0;
 
         public static string GetCurrentInningStr(int inningNum, bool topInning)
         {

@@ -14,7 +14,7 @@ namespace baseballSimCS1
                 }
                 else
                 {
-                    ab.game.inning = new Inning(ab.game);
+                    ab.game.StartNextHalfInning();
                 }
 
             }
