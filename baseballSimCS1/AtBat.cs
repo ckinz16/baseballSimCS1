@@ -103,35 +103,8 @@
         {
             // e.g. "#4 SS vs. P #17 | Runner on 1st, 1 out"
             string batterStr = $"#{batter.player.playerNumber} {Player.GetPositionAbbr(batter.player.position)}";
-            return $"{batterStr} vs. P #{pitcher.player.playerNumber} | {GetRunnersStr()}, {Result.OutsStr(game.inning.outs)}";
+            return $"{batterStr} vs. P #{pitcher.player.playerNumber} | {game.bases.GetDescription()}, {Result.OutsStr(game.inning.outs)}";
         }
-
-        private string GetRunnersStr()
-        {
-            if (game.runners.Count == 0)
-            {
-                return "Bases empty";
-            }
-
-            if (game.runners.Count == 3)
-            {
-                return "Bases loaded";
-            }
-
-            List<string> baseNames = new(){ "1st", "2nd", "3rd" };
-            List<string> runnersOnBase = game.runners
-                .OrderBy(r => r.baseNum)
-                .Select(r => baseNames[r.baseNum - 1])
-                .ToList();
-
-            string prefix = game.runners.Count == 1 ? "Runner on " : "Runners on ";
-            string joinedRunners = runnersOnBase.Count > 1
-                ? runnersOnBase.First() + " and " + runnersOnBase.Last()
-                : runnersOnBase.First();
-
-            return prefix + joinedRunners;
-        }
-
     }
 
 

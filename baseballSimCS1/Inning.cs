@@ -21,7 +21,7 @@ namespace baseballSimCS1
             game.topInning = !game.topInning;
 
             // Clear the bases
-            game.runners = new();
+            game.bases.Clear();
 
             Console.WriteLine();
             Console.WriteLine($"--- {GetCurrentInningStr(game.inningNum, game.topInning)} | {game.GetScoreStr()} ---");
