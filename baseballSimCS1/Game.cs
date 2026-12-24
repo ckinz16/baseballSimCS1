@@ -5,7 +5,7 @@
         public Inning inning;
         public int inningNum;
         public bool topInning;
-        public List<Runner> runners;
+        public readonly Bases bases;
         public List<Result> results;
         public AtBat ab;
         public Roster homeTeamRoster;
@@ -29,12 +29,13 @@
             Console.WriteLine(awayTeam.GetLineupStr());
             Console.WriteLine(homeTeam.GetLineupStr());
 
-            inningNum = 0;
-            topInning = false;
-            inning = new(this);
-
-            runners = new();
+            inningNum = 1;
+            topInning = true;
+            inning = new();
+            bases = new();
             results = new();
+
+            AnnounceHalfInning();
             ab = new(this);
         }
 
@@ -47,6 +48,48 @@
                 ab.Pitch();
 
             }
+        }
+
+        /// <summary>Flips top/bottom (moving to the next inning after a bottom half) and clears outs and bases.</summary>
+        public void StartNextHalfInning()
+        {
+            if (!topInning)
+            {
+                inningNum++;
+            }
+            topInning = !topInning;
+
+            inning = new();
+            bases.Clear();
+
+            AnnounceHalfInning();
+        }
+
+        /// <summary>Scores every runner who came home on a play, then checks once for a walk-off.</summary>
+        public void ScoreRuns(List<Batter> scoredRunners)
+        {
+            foreach (Batter runner in scoredRunners)
+            {
+                ScoreRun(runner);
+            }
+
+            if (scoredRunners.Count > 0 && GameIsOver())
+            {
+                EndGame();
+            }
+        }
+
+        private void ScoreRun(Batter runner)
+        {
+            Lineup team = runner.homeTeam ? homeTeam : awayTeam;
+            team.runs++;
+            results.Add(new Result(this, Result.Type.RUNSCORED, runner));
+        }
+
+        private void AnnounceHalfInning()
+        {
+            Console.WriteLine();
+            Console.WriteLine($"--- {Inning.GetCurrentInningStr(inningNum, topInning)} | {GetScoreStr()} ---");
         }
 
         public bool GameIsOver()

@@ -11,7 +11,7 @@ namespace baseballSimCS1
         public Walk(AtBat ab)
         {
             ab.game.results.Add(new Result(ab.game, Result.Type.WALK));
-            _ = new Runner(Hit.HitType.WALK, ab.game);
+            ab.game.ScoreRuns(ab.game.bases.AdvanceForced(ab.batter));
             ab.atBatOver = true;
         }
     }

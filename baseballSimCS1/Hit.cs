@@ -5,8 +5,8 @@
         public Hit(AtBat ab)
         {
             HitType type = GetHitType();
-            ab.game.results.Add(new Result(ab.game, hitTypeToResultTypeDict[type]));
-            _ = new Runner(type, ab.game);
+            ab.game.results.Add(new Result(ab.game, GetResultType(type)));
+            ab.game.ScoreRuns(ab.game.bases.AdvanceAll(ab.batter, GetNumBases(type)));
             ab.atBatOver = true;
         }
 
@@ -35,24 +35,24 @@
             DOUBLE,
             TRIPLE,
             HOMERUN,
-            WALK,
-            HITBYPITCH,
         }
 
-        public static Dictionary<HitType, int> hitTypeToNumBasesDict = new()
+        private static int GetNumBases(HitType type) => type switch
         {
-            {HitType.SINGLE, 1},
-            {HitType.DOUBLE, 2},
-            {HitType.TRIPLE, 3},
-            {HitType.HOMERUN, 4},
+            HitType.SINGLE => 1,
+            HitType.DOUBLE => 2,
+            HitType.TRIPLE => 3,
+            HitType.HOMERUN => 4,
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         };
 
-        public static Dictionary<HitType, Result.Type> hitTypeToResultTypeDict = new()
+        private static Result.Type GetResultType(HitType type) => type switch
         {
-            {HitType.SINGLE, Result.Type.SINGLE},
-            {HitType.DOUBLE, Result.Type.DOUBLE},
-            {HitType.TRIPLE, Result.Type.TRIPLE},
-            {HitType.HOMERUN, Result.Type.HOMERUN},
+            HitType.SINGLE => Result.Type.SINGLE,
+            HitType.DOUBLE => Result.Type.DOUBLE,
+            HitType.TRIPLE => Result.Type.TRIPLE,
+            HitType.HOMERUN => Result.Type.HOMERUN,
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         };
     }
 }
