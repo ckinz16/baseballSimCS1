@@ -89,6 +89,9 @@
                 case PitchType.FOUL:
                     ab.count.AddFoul();
                     break;
+                case PitchType.HITBYPITCH:
+                    result = AtBatResult.HITBYPITCH;
+                    break;
                 case PitchType.OUTINPLAY:
                     result = AtBatResult.OUT;
                     break;
@@ -110,9 +113,9 @@
             {
                 RecordHit(ab.batter, hitType);
             }
-            else if (result == AtBatResult.WALK)
+            else if (result is AtBatResult.WALK or AtBatResult.HITBYPITCH)
             {
-                RecordWalk(ab.batter);
+                RecordFreeBase(ab.batter, result.Value);
             }
             else
             {
@@ -127,9 +130,10 @@
             ScoreRuns(bases.AdvanceAll(batter, type.GetNumBases()));
         }
 
-        private void RecordWalk(Batter batter)
+        /// <summary>A walk or hit by pitch: the batter is awarded 1st.</summary>
+        private void RecordFreeBase(Batter batter, AtBatResult result)
         {
-            RecordAtBat(batter, AtBatResult.WALK);
+            RecordAtBat(batter, result);
             ScoreRuns(bases.AdvanceForced(batter));
         }
 

@@ -11,6 +11,7 @@ namespace baseballSimCS1
         DOUBLEPLAY,
         TRIPLEPLAY,
         WALK,
+        HITBYPITCH,
         STRIKEOUTSWINGING,
         STRIKEOUTLOOKING,
     }

@@ -17,6 +17,11 @@
         {
             if (!Probability.IsSwing())
             {
+                if (Probability.IsHitByPitch())
+                {
+                    return new(PitchType.HITBYPITCH);
+                }
+
                 return new(Probability.IsCalledStrike() ? PitchType.CALLEDSTRIKE : PitchType.BALL);
             }
 

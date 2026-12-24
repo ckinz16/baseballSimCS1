@@ -21,7 +21,7 @@ namespace baseballSimCS1
         }
 
         /// <summary>
-        /// A walk: the batter takes 1st, and a runner moves up only if every base behind them is full.
+        /// A walk or hit by pitch: the batter takes 1st, and a runner moves up only if every base behind them is full.
         /// </summary>
         public List<Batter> AdvanceForced(Batter batter)
         {

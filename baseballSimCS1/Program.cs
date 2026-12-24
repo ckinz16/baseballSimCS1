@@ -41,6 +41,7 @@ if (averagesOnly)
     Console.WriteLine($"  Hits/game: {teamGames.Average(t => t.Hits):F2}");
     Console.WriteLine($"  K%:  {100 * teamGames.Sum(t => t.Strikeouts) / plateAppearances:F1}");
     Console.WriteLine($"  BB%: {100 * teamGames.Sum(t => t.Walks) / plateAppearances:F1}");
+    Console.WriteLine($"  HBP%: {100 * teamGames.Sum(t => t.HitByPitches) / plateAppearances:F1}");
 }
 
 static int? ParseInt(string? value) =>
