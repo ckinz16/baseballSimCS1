@@ -1,0 +1,23 @@
+namespace baseballSimCS1
+{
+    /// <summary>
+    /// Something that happened in a game, in order. Each event carries the values as they were
+    /// at that moment, so a listener can use them later without looking at the live Game.
+    /// </summary>
+    internal abstract record GameEvent;
+
+    internal record GameStarted(Lineup Away, Lineup Home) : GameEvent;
+
+    internal record HalfInningStarted(int InningNum, bool TopInning, int AwayScore, int HomeScore) : GameEvent;
+
+    internal record AtBatStarted(Batter Batter, Pitcher Pitcher, string BasesDescription, int Outs) : GameEvent;
+
+    /// <summary>Balls and Strikes include this pitch, so they reach 4 or 3 on a walk or strikeout.</summary>
+    internal record PitchThrown(PitchType Type, int Balls, int Strikes, bool EndedAtBat) : GameEvent;
+
+    internal record AtBatEnded(Batter Batter, AtBatResult Result, int Outs) : GameEvent;
+
+    internal record RunScored(Batter Runner, int AwayScore, int HomeScore) : GameEvent;
+
+    internal record GameEnded(int Seed, BoxScore BoxScore) : GameEvent;
+}

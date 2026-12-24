@@ -51,5 +51,25 @@
         {
             return homerunPct > rand.Next(0, 100);
         }
+
+        public static HitType GetHitType()
+        {
+            if (IsHomerun())
+            {
+                return HitType.HOMERUN;
+            }
+            else if (IsTriple())
+            {
+                return HitType.TRIPLE;
+            }
+            else if (IsDouble())
+            {
+                return HitType.DOUBLE;
+            }
+            else
+            {
+                return HitType.SINGLE;
+            }
+        }
     }
 }

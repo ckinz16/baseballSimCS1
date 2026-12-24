@@ -9,8 +9,6 @@ namespace baseballSimCS1
         public readonly List<Batter> batters;
         public readonly Pitcher pitcher;
         public int currentBatter;
-        // Runs this team has scored in its game. Each Game builds new lineups, so this starts at 0.
-        public int runs;
 
         public Lineup(Roster roster)
         {
@@ -21,6 +19,20 @@ namespace baseballSimCS1
             batters = AssignBattingOrder();
             pitcher = GetPitcher();
             currentBatter = 1;
+        }
+
+        /// <summary>Returns the batter who is due up and moves the order along.</summary>
+        public Batter NextBatter()
+        {
+            Batter batter = batters[currentBatter - 1];
+
+            currentBatter++;
+            if (currentBatter > 9)
+            {
+                currentBatter = 1;
+            }
+
+            return batter;
         }
 
         private List<Player> AssignPositions(List<Player> players)
@@ -51,13 +63,6 @@ namespace baseballSimCS1
             }
 
             return batters;
-        }
-
-        /// <summary>One line, in batting order: "Away lineup: #4 SS, #31 1B, ...; P #81"</summary>
-        public string GetLineupStr()
-        {
-            string order = string.Join(", ", batters.Select(b => $"#{b.player.playerNumber} {Player.GetPositionAbbr(b.player.position)}"));
-            return $"{roster.teamName} lineup: {order}; P #{pitcher.player.playerNumber}";
         }
 
         private Pitcher GetPitcher()

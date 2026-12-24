@@ -1,72 +1,164 @@
 ﻿namespace baseballSimCS1
 {
+    /// <summary>
+    /// Simulates one game. It prints nothing: pass onEvent to follow the play-by-play,
+    /// or leave it out and use the box score that Simulate returns.
+    /// </summary>
     internal class Game
     {
-        public Inning inning;
-        public int inningNum;
-        public bool topInning;
-        public readonly Bases bases;
-        public List<Result> results;
-        public AtBat ab;
-        public Roster homeTeamRoster;
-        public Roster awayTeamRoster;
-        public Lineup homeTeam;
-        public Lineup awayTeam;
-        public bool gameIsOver = false;
+        private readonly Action<GameEvent>? onEvent;
+        private readonly int seed;
+        private readonly BoxScore boxScore = new();
+        private readonly Bases bases = new();
+        private readonly Lineup homeTeam;
+        private readonly Lineup awayTeam;
+        private Inning inning = new();
+        private int inningNum = 1;
+        private bool topInning = true;
+        private bool gameIsOver = false;
 
-        public int HomeScore => homeTeam.runs;
-        public int AwayScore => awayTeam.runs;
+        private int HomeScore => boxScore.Home.Runs;
+        private int AwayScore => boxScore.Away.Runs;
+        private TeamStats BattingStats => topInning ? boxScore.Away : boxScore.Home;
 
-        public Game()
+        public Game(Action<GameEvent>? onEvent = null)
         {
+            this.onEvent = onEvent;
+            seed = Rng.Seed;
+
             // Team names are shown in every score line and the line score.
-            homeTeamRoster = new Roster("Home", true);
-            awayTeamRoster = new Roster("Away", false);
+            Roster homeTeamRoster = new("Home", true);
+            Roster awayTeamRoster = new("Away", false);
             homeTeam = new Lineup(homeTeamRoster);
             awayTeam = new Lineup(awayTeamRoster);
-
-            Console.WriteLine($"{awayTeamRoster.teamName} at {homeTeamRoster.teamName}");
-            Console.WriteLine(awayTeam.GetLineupStr());
-            Console.WriteLine(homeTeam.GetLineupStr());
-
-            inningNum = 1;
-            topInning = true;
-            inning = new();
-            bases = new();
-            results = new();
-
-            AnnounceHalfInning();
-            ab = new(this);
         }
 
-        public void PlayBall()
+        /// <summary>Plays the game to the end. Calling it again returns the same box score.</summary>
+        public BoxScore Simulate()
         {
+            if (gameIsOver)
+            {
+                return boxScore;
+            }
+
+            Emit(new GameStarted(awayTeam, homeTeam));
+            StartHalfInning();
+
             while (!gameIsOver)
             {
-                // All game logic happens here
-                // This instance of ab is reset upon new at bats
-                ab.Pitch();
+                PlayAtBat();
+            }
 
+            return boxScore;
+        }
+
+        private void Emit(GameEvent gameEvent)
+        {
+            onEvent?.Invoke(gameEvent);
+        }
+
+        private void PlayAtBat()
+        {
+            Lineup batting = topInning ? awayTeam : homeTeam;
+            Lineup fielding = topInning ? homeTeam : awayTeam;
+            AtBat ab = new(batting.NextBatter(), fielding.pitcher);
+            Emit(new AtBatStarted(ab.batter, ab.pitcher, bases.GetDescription(), inning.outs));
+
+            bool atBatOver = false;
+            while (!atBatOver)
+            {
+                atBatOver = ApplyPitch(ab, ab.Pitch());
             }
         }
 
-        /// <summary>Flips top/bottom (moving to the next inning after a bottom half) and clears outs and bases.</summary>
-        public void StartNextHalfInning()
+        /// <summary>The one place a pitch changes the game. Returns true if it ended the at-bat.</summary>
+        private bool ApplyPitch(AtBat ab, PitchResult pitch)
         {
-            if (!topInning)
+            AtBatResult? result = null;
+            switch (pitch.Type)
             {
-                inningNum++;
+                case PitchType.BALL:
+                    if (ab.count.AddBall()) result = AtBatResult.WALK;
+                    break;
+                case PitchType.CALLEDSTRIKE:
+                    if (ab.count.AddStrike()) result = AtBatResult.STRIKEOUTLOOKING;
+                    break;
+                case PitchType.SWINGINGSTRIKE:
+                    if (ab.count.AddStrike()) result = AtBatResult.STRIKEOUTSWINGING;
+                    break;
+                case PitchType.FOUL:
+                    ab.count.AddFoul();
+                    break;
+                case PitchType.OUTINPLAY:
+                    result = AtBatResult.OUT;
+                    break;
+                case PitchType.HIT:
+                    result = pitch.HitType!.Value.GetAtBatResult();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(pitch), pitch, null);
             }
-            topInning = !topInning;
 
-            inning = new();
-            bases.Clear();
+            Emit(new PitchThrown(pitch.Type, ab.count.balls, ab.count.strikes, result != null));
 
-            AnnounceHalfInning();
+            if (result == null)
+            {
+                return false;
+            }
+
+            if (pitch.HitType is HitType hitType)
+            {
+                RecordHit(ab.batter, hitType);
+            }
+            else if (result == AtBatResult.WALK)
+            {
+                RecordWalk(ab.batter);
+            }
+            else
+            {
+                RecordOut(ab.batter, result.Value);
+            }
+            return true;
+        }
+
+        private void RecordHit(Batter batter, HitType type)
+        {
+            RecordAtBat(batter, type.GetAtBatResult());
+            ScoreRuns(bases.AdvanceAll(batter, type.GetNumBases()));
+        }
+
+        private void RecordWalk(Batter batter)
+        {
+            RecordAtBat(batter, AtBatResult.WALK);
+            ScoreRuns(bases.AdvanceForced(batter));
+        }
+
+        private void RecordOut(Batter batter, AtBatResult result)
+        {
+            inning.outs++;
+            RecordAtBat(batter, result);
+
+            if (inning.outs == 3)
+            {
+                if (GameIsOver())
+                {
+                    EndGame();
+                }
+                else
+                {
+                    StartNextHalfInning();
+                }
+            }
+        }
+
+        private void RecordAtBat(Batter batter, AtBatResult result)
+        {
+            BattingStats.AddAtBat(result);
+            Emit(new AtBatEnded(batter, result, inning.outs));
         }
 
         /// <summary>Scores every runner who came home on a play, then checks once for a walk-off.</summary>
-        public void ScoreRuns(List<Batter> scoredRunners)
+        private void ScoreRuns(List<Batter> scoredRunners)
         {
             foreach (Batter runner in scoredRunners)
             {
@@ -81,18 +173,32 @@
 
         private void ScoreRun(Batter runner)
         {
-            Lineup team = runner.homeTeam ? homeTeam : awayTeam;
-            team.runs++;
-            results.Add(new Result(this, Result.Type.RUNSCORED, runner));
+            BattingStats.AddRun();
+            Emit(new RunScored(runner, AwayScore, HomeScore));
         }
 
-        private void AnnounceHalfInning()
+        /// <summary>Flips top/bottom, moving to the next inning after a bottom half.</summary>
+        private void StartNextHalfInning()
         {
-            Console.WriteLine();
-            Console.WriteLine($"--- {Inning.GetCurrentInningStr(inningNum, topInning)} | {GetScoreStr()} ---");
+            if (!topInning)
+            {
+                inningNum++;
+            }
+            topInning = !topInning;
+
+            StartHalfInning();
         }
 
-        public bool GameIsOver()
+        /// <summary>Clears the outs and bases for the current half-inning.</summary>
+        private void StartHalfInning()
+        {
+            inning = new();
+            bases.Clear();
+            BattingStats.StartInning();
+            Emit(new HalfInningStarted(inningNum, topInning, AwayScore, HomeScore));
+        }
+
+        private bool GameIsOver()
         {
             return
 
@@ -110,58 +216,10 @@
                 );
         }
 
-        public string GetScoreStr()
+        private void EndGame()
         {
-            return $"{awayTeamRoster.teamName} {AwayScore}, {homeTeamRoster.teamName} {HomeScore}";
-        }
-
-        public void EndGame()
-        {
-            if (gameIsOver)
-            {
-                return;
-            }
             gameIsOver = true;
-
-            string winner = HomeScore > AwayScore ? homeTeamRoster.teamName : awayTeamRoster.teamName;
-            Console.WriteLine();
-            Console.WriteLine($"FINAL (seed {Rng.Seed}): {GetScoreStr()}. {winner} wins.");
-            Console.WriteLine();
-            Console.WriteLine(GetLineScore());
-        }
-
-        /// <summary>
-        /// Runs per inning plus R and H. X marks a half-inning the home team didn't need to bat.
-        /// </summary>
-        public string GetLineScore()
-        {
-            bool homeBattedLast = !topInning;
-            int nameWidth = Math.Max(awayTeamRoster.teamName.Length, homeTeamRoster.teamName.Length);
-
-            string Row(string name, bool home)
-            {
-                string row = name.PadRight(nameWidth);
-                for (int i = 1; i <= inningNum; i++)
-                {
-                    bool batted = !home || i < inningNum || homeBattedLast;
-                    string cell = batted
-                        ? results.Count(r => r.resultType == Result.Type.RUNSCORED && r.inningNum == i && r.batter.homeTeam == home).ToString()
-                        : "X";
-                    row += cell.PadLeft(3);
-                }
-                int runs = home ? HomeScore : AwayScore;
-                int hits = results.Count(r => r.IsHit() && r.batter.homeTeam == home);
-                return row + "  " + runs.ToString().PadLeft(3) + hits.ToString().PadLeft(3);
-            }
-
-            string header = "".PadRight(nameWidth);
-            for (int i = 1; i <= inningNum; i++)
-            {
-                header += i.ToString().PadLeft(3);
-            }
-            header += "  " + "R".PadLeft(3) + "H".PadLeft(3);
-
-            return string.Join(Environment.NewLine, header, Row(awayTeamRoster.teamName, false), Row(homeTeamRoster.teamName, true));
+            Emit(new GameEnded(seed, boxScore));
         }
     }
 }
