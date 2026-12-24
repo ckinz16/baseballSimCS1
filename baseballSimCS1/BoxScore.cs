@@ -15,6 +15,7 @@ namespace baseballSimCS1
         public int Runs => runsByInning.Sum();
         public int Hits { get; private set; }
         public int Walks { get; private set; }
+        public int HitByPitches { get; private set; }
         public int Strikeouts { get; private set; }
         public int PlateAppearances { get; private set; }
 
@@ -41,6 +42,9 @@ namespace baseballSimCS1
                     break;
                 case AtBatResult.WALK:
                     Walks++;
+                    break;
+                case AtBatResult.HITBYPITCH:
+                    HitByPitches++;
                     break;
                 case AtBatResult.STRIKEOUTSWINGING:
                 case AtBatResult.STRIKEOUTLOOKING:

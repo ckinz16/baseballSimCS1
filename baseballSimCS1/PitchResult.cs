@@ -9,6 +9,7 @@ namespace baseballSimCS1
         CALLEDSTRIKE,
         SWINGINGSTRIKE,
         FOUL,
+        HITBYPITCH,
         OUTINPLAY,
         HIT,
     }

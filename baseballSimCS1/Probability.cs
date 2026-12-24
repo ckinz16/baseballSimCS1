@@ -1,75 +1,59 @@
 ﻿namespace baseballSimCS1
 {
+    /// <summary>
+    /// Every tunable rate in the sim. The rates work together, so after changing one, check the
+    /// totals with --averages. They give MLB-like results per team: about 9 hits a game, 22.6%
+    /// strikeouts, 8.7% walks and 1% hit by pitch. Runs come out at about 3.6 a game, below MLB's
+    /// 4.5 or so, because runners never take an extra base on a hit (see Bases.AdvanceAll).
+    /// </summary>
     internal static class Probability
     {
-        private static Random rand => Rng.Random;
-        private readonly static int swingPct = 50;
-        private readonly static int contactPct = 80;
-        private readonly static int fairBallPct = 70;
-        private readonly static int hitPct = 45;
-        private readonly static int strikePct = 60;
-        private readonly static double doublePct = 5;
-        private readonly static double triplePct = 1;
-        private readonly static double homerunPct = 10;
+        // Percent chances, each rolled only when a pitch gets that far.
+        private const double swingPct = 48;        // of all pitches
+        private const double contactPct = 78;      // of swings
+        private const double fairBallPct = 54;     // of contact; the rest are fouls
+        private const double hitPct = 33;          // of fair balls, home runs included
+        private const double hitByPitchPct = 0.6;  // of taken pitches; about 1% of plate appearances
+        private const double calledStrikePct = 32; // of taken pitches that miss the batter
 
-        public static bool IsSwing()
+        // Relative weights: they don't have to add up to 100.
+        private static readonly (HitType Type, double Weight)[] hitTypeWeights =
         {
-            return swingPct > rand.Next(0, 100);
-        }
+            (HitType.SINGLE, 65),
+            (HitType.DOUBLE, 20),
+            (HitType.TRIPLE, 2),
+            (HitType.HOMERUN, 13),
+        };
 
-        public static bool MadeContact()
-        {
-            return contactPct > rand.Next(0, 100);
-        }
+        public static bool IsSwing() => Chance(swingPct);
 
-        public static bool IsFairBall()
-        {
-            return fairBallPct > rand.Next(0, 100);
-        }
+        public static bool MadeContact() => Chance(contactPct);
 
-        public static bool IsHit()
-        {
-            return hitPct > rand.Next(0, 100);
-        }
+        public static bool IsFairBall() => Chance(fairBallPct);
 
-        public static bool IsCalledStrike()
-        {
-            return strikePct > rand.Next(0, 100);
-        }
+        public static bool IsHit() => Chance(hitPct);
 
-        public static bool IsDouble()
-        {
-            return doublePct > rand.Next(0, 100);
-        }
+        public static bool IsHitByPitch() => Chance(hitByPitchPct);
 
-        public static bool IsTriple()
-        {
-            return triplePct > rand.Next(0, 100);
-        }
+        public static bool IsCalledStrike() => Chance(calledStrikePct);
 
-        public static bool IsHomerun()
-        {
-            return homerunPct > rand.Next(0, 100);
-        }
-
+        /// <summary>One roll against the cumulative weights.</summary>
         public static HitType GetHitType()
         {
-            if (IsHomerun())
+            double roll = Rng.Random.NextDouble() * hitTypeWeights.Sum(w => w.Weight);
+            foreach ((HitType type, double weight) in hitTypeWeights)
             {
-                return HitType.HOMERUN;
+                if (roll < weight)
+                {
+                    return type;
+                }
+                roll -= weight;
             }
-            else if (IsTriple())
-            {
-                return HitType.TRIPLE;
-            }
-            else if (IsDouble())
-            {
-                return HitType.DOUBLE;
-            }
-            else
-            {
-                return HitType.SINGLE;
-            }
+
+            // Only reachable if rounding leaves the roll a hair past the last weight.
+            return hitTypeWeights[^1].Type;
         }
+
+        private static bool Chance(double percent) => Rng.Random.NextDouble() * 100 < percent;
     }
 }
