@@ -127,7 +127,7 @@
         private void RecordHit(Batter batter, HitType type)
         {
             RecordAtBat(batter, type.GetAtBatResult());
-            ScoreRuns(bases.AdvanceAll(batter, type.GetNumBases()));
+            ScoreRuns(bases.AdvanceOnHit(batter, type));
         }
 
         /// <summary>A walk or hit by pitch: the batter is awarded 1st.</summary>
