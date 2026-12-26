@@ -93,7 +93,7 @@
                     result = AtBatResult.HITBYPITCH;
                     break;
                 case PitchType.OUTINPLAY:
-                    result = AtBatResult.OUT;
+                    result = Probability.GetInPlayOut(inning.outs, bases.RunnerCount, bases.RunnerOnFirst);
                     break;
                 case PitchType.HIT:
                     result = pitch.HitType!.Value.GetAtBatResult();
@@ -139,7 +139,12 @@
 
         private void RecordOut(Batter batter, AtBatResult result)
         {
-            inning.outs++;
+            inning.outs += result switch
+            {
+                AtBatResult.DOUBLEPLAY => 2,
+                AtBatResult.TRIPLEPLAY => 3,
+                _ => 1,
+            };
             RecordAtBat(batter, result);
 
             if (inning.outs == 3)
@@ -152,6 +157,11 @@
                 {
                     StartNextHalfInning();
                 }
+            }
+            else if (result == AtBatResult.DOUBLEPLAY)
+            {
+                // Only when the inning goes on: no run scores if the double play ends it.
+                ScoreRuns(bases.AdvanceOnDoublePlay());
             }
         }
 

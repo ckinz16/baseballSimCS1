@@ -3,7 +3,7 @@
     /// <summary>
     /// Every tunable rate in the sim. The rates work together, so after changing one, check the
     /// totals with --averages. They give MLB-like results per team: about 9 hits a game, 22.6%
-    /// strikeouts, 8.7% walks and 1% hit by pitch. Runs come out at about 4.2 a game, a little
+    /// strikeouts, 8.7% walks and 1% hit by pitch. Runs come out at about 3.9 a game, somewhat
     /// below MLB's 4.5 or so.
     /// </summary>
     internal static class Probability
@@ -29,6 +29,10 @@
         private const double firstToThirdOnSinglePct = 30;
         private const double secondToHomeOnSinglePct = 60;
         private const double firstToHomeOnDoublePct = 40;
+
+        // Of outs on a ball in play, when the situation allows it (see GetInPlayOut). Both are estimates.
+        private const double doublePlayPct = 20;
+        private const double triplePlayPct = 0.15;
 
         public static bool IsSwing() => Chance(swingPct);
 
@@ -67,6 +71,25 @@
             (HitType.DOUBLE, 1) => Chance(firstToHomeOnDoublePct),
             _ => false,
         };
+
+        /// <summary>
+        /// Whether an out on a ball in play is a single, double or triple play. A double play needs
+        /// a runner on 1st and fewer than 2 outs; a triple play needs two runners on and nobody out.
+        /// </summary>
+        public static AtBatResult GetInPlayOut(int outs, int runnerCount, bool runnerOnFirst)
+        {
+            if (outs == 0 && runnerCount >= 2 && Chance(triplePlayPct))
+            {
+                return AtBatResult.TRIPLEPLAY;
+            }
+
+            if (outs < 2 && runnerOnFirst && Chance(doublePlayPct))
+            {
+                return AtBatResult.DOUBLEPLAY;
+            }
+
+            return AtBatResult.OUT;
+        }
 
         private static bool Chance(double percent) => Rng.Random.NextDouble() * 100 < percent;
     }

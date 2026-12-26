@@ -12,6 +12,9 @@ namespace baseballSimCS1
         // when several runners score on one play.
         private List<(Batter Batter, int Base)> runners = new();
 
+        public int RunnerCount => runners.Count;
+        public bool RunnerOnFirst => runners.Any(r => r.Base == 1);
+
         /// <summary>
         /// A hit: the batter and every runner move up the same number of bases, and a runner may
         /// take one more if it isn't blocked by the runner ahead.
@@ -53,6 +56,16 @@ namespace baseballSimCS1
             {
                 runners[i] = (runners[i].Batter, i + 1);
             }
+            return RemoveScored();
+        }
+
+        /// <summary>
+        /// A double play that leaves the inning going: the runner on 1st is out at 2nd and the batter
+        /// is out at 1st, while any other runners move up a base.
+        /// </summary>
+        public List<Batter> AdvanceOnDoublePlay()
+        {
+            runners = runners.Where(r => r.Base != 1).Select(r => (r.Batter, r.Base + 1)).ToList();
             return RemoveScored();
         }
 
