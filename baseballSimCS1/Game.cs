@@ -127,7 +127,19 @@
         private void RecordHit(Batter batter, HitType type)
         {
             RecordAtBat(batter, type.GetAtBatResult());
-            ScoreRuns(bases.AdvanceOnHit(batter, type));
+            HitAdvance advance = bases.AdvanceOnHit(batter, type);
+            ScoreRuns(advance.Scored);
+
+            // A walk-off run ends the game before the throw matters.
+            if (!gameIsOver && advance.ThrownOut is (Batter runner, int targetBase))
+            {
+                inning.outs++;
+                Emit(new RunnerThrownOut(runner, targetBase, inning.outs));
+                if (inning.outs == 3)
+                {
+                    EndHalfInning();
+                }
+            }
         }
 
         /// <summary>A walk or hit by pitch: the batter is awarded 1st.</summary>
@@ -149,14 +161,7 @@
 
             if (inning.outs == 3)
             {
-                if (GameIsOver())
-                {
-                    EndGame();
-                }
-                else
-                {
-                    StartNextHalfInning();
-                }
+                EndHalfInning();
             }
             else if (result == AtBatResult.DOUBLEPLAY)
             {
@@ -189,6 +194,19 @@
         {
             BattingStats.AddRun();
             Emit(new RunScored(runner, AwayScore, HomeScore));
+        }
+
+        /// <summary>After the third out: ends the game if it is decided, otherwise plays on.</summary>
+        private void EndHalfInning()
+        {
+            if (GameIsOver())
+            {
+                EndGame();
+            }
+            else
+            {
+                StartNextHalfInning();
+            }
         }
 
         /// <summary>Flips top/bottom, moving to the next inning after a bottom half.</summary>

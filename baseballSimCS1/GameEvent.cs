@@ -19,5 +19,8 @@ namespace baseballSimCS1
 
     internal record RunScored(Batter Runner, int AwayScore, int HomeScore) : GameEvent;
 
+    /// <summary>A runner was out trying for Base (4 is home). Outs includes this one.</summary>
+    internal record RunnerThrownOut(Batter Runner, int Base, int Outs) : GameEvent;
+
     internal record GameEnded(int Seed, BoxScore BoxScore) : GameEvent;
 }

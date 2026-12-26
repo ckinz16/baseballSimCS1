@@ -47,6 +47,11 @@ namespace baseballSimCS1
                     Console.WriteLine($"  * RUN: #{e.Runner.player.playerNumber} scores. {GetScoreStr(e.AwayScore, e.HomeScore)}");
                     break;
 
+                case RunnerThrownOut e:
+                    string baseName = e.Base == Bases.Home ? "home" : Ordinal(e.Base);
+                    Console.WriteLine($"  #{e.Runner.player.playerNumber} thrown out at {baseName}, {GetOutsStr(e.Outs)}");
+                    break;
+
                 case GameEnded e:
                     int away = e.BoxScore.Away.Runs;
                     int home = e.BoxScore.Home.Runs;
