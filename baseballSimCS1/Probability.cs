@@ -3,8 +3,8 @@
     /// <summary>
     /// Every tunable rate in the sim. The rates work together, so after changing one, check the
     /// totals with --averages. They give MLB-like results per team: about 9 hits a game, 22.6%
-    /// strikeouts, 8.7% walks and 1% hit by pitch. Runs come out at about 3.6 a game, below MLB's
-    /// 4.5 or so, because runners never take an extra base on a hit (see Bases.AdvanceAll).
+    /// strikeouts, 8.7% walks and 1% hit by pitch. Runs come out at about 4.2 a game, a little
+    /// below MLB's 4.5 or so.
     /// </summary>
     internal static class Probability
     {
@@ -24,6 +24,11 @@
             (HitType.TRIPLE, 2),
             (HitType.HOMERUN, 13),
         };
+
+        // Chance that a runner takes one base more than the batter did, if that base is open.
+        private const double firstToThirdOnSinglePct = 30;
+        private const double secondToHomeOnSinglePct = 60;
+        private const double firstToHomeOnDoublePct = 40;
 
         public static bool IsSwing() => Chance(swingPct);
 
@@ -53,6 +58,15 @@
             // Only reachable if rounding leaves the roll a hair past the last weight.
             return hitTypeWeights[^1].Type;
         }
+
+        /// <summary>Rolls only for the cases where an extra base is possible.</summary>
+        public static bool TakesExtraBase(HitType type, int startBase) => (type, startBase) switch
+        {
+            (HitType.SINGLE, 1) => Chance(firstToThirdOnSinglePct),
+            (HitType.SINGLE, 2) => Chance(secondToHomeOnSinglePct),
+            (HitType.DOUBLE, 1) => Chance(firstToHomeOnDoublePct),
+            _ => false,
+        };
 
         private static bool Chance(double percent) => Rng.Random.NextDouble() * 100 < percent;
     }

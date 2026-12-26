@@ -12,11 +12,31 @@ namespace baseballSimCS1
         // when several runners score on one play.
         private List<(Batter Batter, int Base)> runners = new();
 
-        /// <summary>A hit: the batter and every runner move up the same number of bases.</summary>
-        public List<Batter> AdvanceAll(Batter batter, int bases)
+        /// <summary>
+        /// A hit: the batter and every runner move up the same number of bases, and a runner may
+        /// take one more if it isn't blocked by the runner ahead.
+        /// </summary>
+        public List<Batter> AdvanceOnHit(Batter batter, HitType type)
         {
-            runners.Add((batter, 0));
-            runners = runners.Select(r => (r.Batter, r.Base + bases)).ToList();
+            int bases = type.GetNumBases();
+            List<(Batter Batter, int Base)> moved = new();
+
+            // Lead runner first, so each runner knows where the one ahead stopped.
+            int baseAhead = Home;
+            foreach ((Batter runner, int start) in runners.OrderByDescending(r => r.Base))
+            {
+                int end = start + bases;
+                bool extraBaseIsOpen = end + 1 < baseAhead || end + 1 == Home;
+                if (end < Home && extraBaseIsOpen && Probability.TakesExtraBase(type, start))
+                {
+                    end++;
+                }
+                moved.Add((runner, end));
+                baseAhead = end;
+            }
+
+            moved.Add((batter, bases));
+            runners = moved;
             return RemoveScored();
         }
 
