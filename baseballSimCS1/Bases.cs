@@ -5,7 +5,7 @@ namespace baseballSimCS1
     /// </summary>
     internal class Bases
     {
-        private const int Home = 4;
+        public const int Home = 4;
         private static readonly string[] baseNames = { "1st", "2nd", "3rd" };
 
         // At most one runner per base. List order is the order runs are reported in
@@ -17,12 +17,14 @@ namespace baseballSimCS1
 
         /// <summary>
         /// A hit: the batter and every runner move up the same number of bases, and a runner may
-        /// take one more if it isn't blocked by the runner ahead.
+        /// try for one more if it isn't blocked by the runner ahead. At most one runner is thrown out
+        /// trying, since the defense gets one throw; any runner who scores does so ahead of that out.
         /// </summary>
-        public List<Batter> AdvanceOnHit(Batter batter, HitType type)
+        public HitAdvance AdvanceOnHit(Batter batter, HitType type)
         {
             int bases = type.GetNumBases();
             List<(Batter Batter, int Base)> moved = new();
+            (Batter Runner, int Base)? thrownOut = null;
 
             // Lead runner first, so each runner knows where the one ahead stopped.
             int baseAhead = Home;
@@ -30,9 +32,15 @@ namespace baseballSimCS1
             {
                 int end = start + bases;
                 bool extraBaseIsOpen = end + 1 < baseAhead || end + 1 == Home;
-                if (end < Home && extraBaseIsOpen && Probability.TakesExtraBase(type, start))
+                if (end < Home && extraBaseIsOpen && Probability.TriesForExtraBase(type, start))
                 {
                     end++;
+                    if (thrownOut == null && Probability.IsThrownOut())
+                    {
+                        // The base ends up empty, so it doesn't block the runner behind.
+                        thrownOut = (runner, end);
+                        continue;
+                    }
                 }
                 moved.Add((runner, end));
                 baseAhead = end;
@@ -40,7 +48,7 @@ namespace baseballSimCS1
 
             moved.Add((batter, bases));
             runners = moved;
-            return RemoveScored();
+            return new HitAdvance(RemoveScored(), thrownOut);
         }
 
         /// <summary>
@@ -94,4 +102,7 @@ namespace baseballSimCS1
             return scored;
         }
     }
+
+    /// <summary>What happened to the runners on a hit. ThrownOut has the base the runner was trying for.</summary>
+    internal record HitAdvance(List<Batter> Scored, (Batter Runner, int Base)? ThrownOut);
 }
