@@ -30,6 +30,7 @@ HIT_BATTER = "H"
 
 HITS = {"S": 1, "D": 2, "T": 3, "H": 4}
 HOME = 4
+COUNTS = [f"{balls}-{strikes}" for balls in range(4) for strikes in range(3)]
 
 
 def fetch(season, data):
@@ -121,11 +122,23 @@ class Season:
         self.n = Counter()
 
     def count_pitches(self, sequence):
+        """Adds up the pitches, in total and by the count each was thrown on. Returns the last pitch's count."""
+        balls = strikes = 0
+        count = "0-0"
         for pitch in sequence:
+            if pitch in IN_PLAY + FOUL + MISS + CALLED + BALL + HIT_BATTER + "AVIKU":
+                count = f"{balls}-{strikes}"
             for name, codes in (("in_play", IN_PLAY), ("foul", FOUL), ("miss", MISS), ("called", CALLED),
                                 ("ball", BALL), ("hbp_pitch", HIT_BATTER), ("automatic", "AV"), ("unknown", "KU")):
                 if pitch in codes:
                     self.n[name] += 1
+                    self.n[name, count] += 1
+            # Automatic and intentional balls and strikes aren't pitches here, but they change the count.
+            if pitch in BALL + "VI":
+                balls = min(balls + 1, 3)
+            elif pitch in FOUL + MISS + CALLED + "AK":
+                strikes = min(strikes + 1, 2)
+        return count
 
     def count_extra_bases(self, kind, bases, moves):
         """Mirrors Bases.AdvanceOnHit: who could try for one more base, who did, who was out."""
@@ -187,13 +200,21 @@ class Season:
                     pending = f[5]
                 else:
                     # A sequence repeats the pitches from earlier lines of the same at-bat.
-                    self.count_pitches(f[5])
+                    count = self.count_pitches(f[5])
                     pending = ""
+                    # Retrosheet also records the count before the last pitch, except on some plays ("??").
+                    if f[5] and f[4].isdigit():
+                        n["count_checked"] += 1
+                        n["bad_counts"] += count != f"{f[4][0]}-{f[4][1]}"
                     n["pa"] += 1
                     n[kind] += 1
                     in_play = kind in ("S", "D", "T", "H", "E", "FC", "OUT")
                     n["bip"] += in_play
-                    n["no_pitch_data"] += in_play and not re.search("[XY]", f[5])
+                    if in_play and re.search("[XY]", f[5]):
+                        n["bip", count] += 1
+                        n[kind, count] += 1
+                    elif in_play:
+                        n["no_pitch_data"] += 1
                     play_outs = sum(out for _, out in moves.values())
                     if kind in HITS:
                         self.count_extra_bases(kind, bases, moves)
@@ -271,6 +292,18 @@ def rates(n):
     ]
 
 
+def count_rates(n, count):
+    """The same rates as above, for pitches thrown on one count."""
+    fair, foul, miss, called, ball, hbp = (
+        n[name, count] for name in ("in_play", "foul", "miss", "called", "ball", "hbp_pitch"))
+    contact = fair + foul
+    swings = contact + miss
+    taken = called + ball + hbp
+    hits = sum(n[k, count] for k in HITS)
+    return [pct(swings, swings + taken), pct(contact, swings), pct(fair, contact), pct(hbp, taken),
+            pct(called, called + ball), pct(hits, n["bip", count])] + [pct(n[k, count], hits) for k in HITS]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("seasons", nargs="*", type=int, default=[2023, 2024, 2025])
@@ -293,10 +326,23 @@ def main():
             continue
         print(f"{rows[0][0]:32}" + "".join(f"{r[1]:10.3f}" for r in rows) + f"{rows[-1][2]:12,}")
 
-    print("\nTotals and checks (bad_halves: ended without exactly 3 outs; bad_moves: runner not on base)")
+    totals = columns[-1][1]
+    print("\nBy count, all seasons (HBP: of taken pitches; Called: of taken pitches that miss the batter;")
+    print("1B to HR: of hits)")
+    print(f"{'Count':6}" + "".join(f"{name:>8}" for name in (
+        "Swing", "Contact", "Fair", "HBP", "Called", "Hit", "1B", "2B", "3B", "HR"))
+        + f"{'Pitches':>11}{'In play':>10}")
+    for count in COUNTS:
+        pitches = sum(totals[name, count] for name in ("in_play", "foul", "miss", "called", "ball", "hbp_pitch"))
+        print(f"{count:6}" + "".join(f"{rate:8.2f}" for rate in count_rates(totals, count))
+              + f"{pitches:11,}{totals['in_play', count]:10,}")
+
+    print("\nTotals and checks (bad_halves: ended without exactly 3 outs; bad_moves: runner not on base;")
+    print("bad_counts: at-bats whose last pitch isn't on the count Retrosheet gives)")
     for key in ("games", "pa", "runs", "S", "D", "T", "H", "K", "W", "IW", "HP", "tp", "dp",
                 "1to3_out", "2toH_out", "1toH_out", "1to3_try", "2toH_try", "1toH_try", "batter_out_on_hit",
-                "automatic", "unknown", "no_pitch_data", "halves", "bad_halves", "bad_moves"):
+                "automatic", "unknown", "no_pitch_data", "halves", "bad_halves", "bad_moves",
+                "count_checked", "bad_counts"):
         print(f"{key:32}" + "".join(f"{n[key]:10,}" for _, n in columns))
 
 

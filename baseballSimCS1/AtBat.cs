@@ -15,22 +15,22 @@
         /// <summary>Throws one pitch and says what happened. Game applies the result.</summary>
         public PitchResult Pitch()
         {
-            if (!Probability.IsSwing())
+            if (!Probability.IsSwing(count))
             {
-                if (Probability.IsHitByPitch())
+                if (Probability.IsHitByPitch(count))
                 {
                     return new(PitchType.HITBYPITCH);
                 }
 
-                return new(Probability.IsCalledStrike() ? PitchType.CALLEDSTRIKE : PitchType.BALL);
+                return new(Probability.IsCalledStrike(count) ? PitchType.CALLEDSTRIKE : PitchType.BALL);
             }
 
-            if (!Probability.MadeContact())
+            if (!Probability.MadeContact(count))
             {
                 return new(PitchType.SWINGINGSTRIKE);
             }
 
-            if (!Probability.IsFairBall())
+            if (!Probability.IsFairBall(count))
             {
                 return new(PitchType.FOUL);
             }

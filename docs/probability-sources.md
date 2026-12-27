@@ -17,6 +17,9 @@ changes (pitch clock, limits on the shift, larger bases).
 
 ## Rates
 
+"Old" is the value before BBCS-20 and "New" is the overall MLB rate. The sim uses the overall rate for every row
+except the first three, hit by pitch and called strike, which it [looks up by count](#pitch-rates-by-count).
+
 | Rate | Old | 2023 | 2024 | 2025 | All | Sample | New |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Swing (of all pitches) | 48 | 47.5 | 48.0 | 47.8 | 47.76 | 2,137,533 | **47.8** |
@@ -38,11 +41,60 @@ changes (pitch clock, limits on the shift, larger bases).
 
 The triple play rate rests on only 7 plays, so it is a rough figure.
 
+## Pitch rates by count
+
+The sim uses these five rates, rounded, for a pitch thrown on each count. The denominators are the same as in the
+table above; "HBP" is hit by pitch.
+
+| Count | Swing | Contact | Fair ball | HBP | Called strike | Pitches |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0-0 | 31.74 | 73.31 | 48.58 | 0.37 | 44.54 | 548,453 |
+| 0-1 | 49.01 | 72.07 | 48.93 | 0.58 | 21.24 | 278,268 |
+| 0-2 | 50.60 | 71.82 | 47.97 | 0.83 | 7.17 | 145,487 |
+| 1-0 | 42.90 | 73.98 | 49.58 | 0.35 | 40.90 | 207,311 |
+| 1-1 | 54.45 | 73.78 | 49.26 | 0.61 | 24.16 | 215,468 |
+| 1-2 | 57.39 | 73.37 | 48.61 | 0.93 | 9.22 | 209,478 |
+| 2-0 | 42.13 | 77.51 | 50.07 | 0.30 | 46.63 | 69,554 |
+| 2-1 | 57.92 | 76.56 | 49.86 | 0.55 | 30.37 | 110,516 |
+| 2-2 | 64.18 | 76.34 | 49.02 | 1.01 | 13.44 | 178,289 |
+| 3-0 | 9.29 | 83.11 | 51.03 | 0.09 | 62.94 | 21,302 |
+| 3-1 | 54.25 | 80.38 | 50.69 | 0.34 | 39.25 | 45,458 |
+| 3-2 | 70.36 | 80.34 | 50.00 | 0.91 | 22.08 | 107,949 |
+
+### Hit rate and hit types by count
+
+These change with the count too, but the sim uses one set for every count.
+
+| Count | Hit (of fair balls) | Single | Double | Triple | Home run | In play |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0-0 | 33.10 | 62.64 | 20.11 | 1.64 | 15.61 | 61,989 |
+| 0-1 | 31.74 | 67.13 | 19.15 | 1.51 | 12.21 | 48,095 |
+| 0-2 | 31.04 | 70.63 | 18.44 | 1.80 | 9.13 | 25,363 |
+| 1-0 | 33.61 | 60.30 | 21.07 | 1.67 | 16.97 | 32,620 |
+| 1-1 | 32.36 | 64.35 | 20.35 | 1.63 | 13.67 | 42,645 |
+| 1-2 | 31.35 | 70.47 | 17.27 | 1.58 | 10.68 | 42,872 |
+| 2-0 | 33.58 | 56.12 | 22.24 | 1.89 | 19.75 | 11,372 |
+| 2-1 | 32.70 | 62.36 | 20.10 | 1.83 | 15.71 | 24,434 |
+| 2-2 | 31.51 | 66.89 | 19.36 | 1.80 | 11.94 | 42,821 |
+| 3-0 | 38.66 | 46.30 | 20.06 | 1.85 | 31.79 | 839 |
+| 3-1 | 34.00 | 57.59 | 20.47 | 1.73 | 20.21 | 10,047 |
+| 3-2 | 32.74 | 62.22 | 19.92 | 1.82 | 16.04 | 30,506 |
+
+Batters hit for more power when ahead: home runs are 9% of hits on 0-2 and 20% on 3-1. (3-0 is higher still, but
+rests on only 839 balls in play.) The hit rate itself mostly stays between 31% and 34%.
+
+**It doesn't matter for the totals.** The sim now puts balls in play on about the same mix of counts as MLB, so the
+differences average out. A trial that looked these up by count as well gave the same runs (3.74) and nearly the same
+hits (8.45 against 8.46) over 100,000 games. It would only matter for something that looks at single counts, or that
+changes how often players reach each count, as player ratings might.
+
 ## How each is measured
 
 The denominators match the sim's, which is why some differ from published figures with similar names.
 
 - **Pitches** leave out intentional balls and automatic (pitch clock) balls and strikes; nobody threw those.
+- **Count** is the count before the pitch. Automatic and intentional balls and strikes change it, though they are
+  not pitches.
 - **Contact**: a foul tip counts as a miss. It is strike three with two strikes, and in the sim a foul never is.
 - **Fair ball** means put in play. A foul fly that is caught counts, because the sim's only other foul is a strike.
 - **Hit** is hits over all balls in play, home runs, bunts and sacrifices included. Reaching on an error or a
@@ -62,38 +114,29 @@ The denominators match the sim's, which is why some differ from published figure
 - 2023 and 2024 strikeouts (8.61, 8.48) and walks (3.25, 3.07) per team per game match the
   [AP's published averages](https://ca.sports.yahoo.com/news/record-low-26-complete-games-173749514.html).
 
+- For all 549,479 plate appearances, the count worked out from the pitches matches the one Retrosheet records.
+
 ## Targets for `--averages`, and the gaps
 
 Targets are per team, from the same games. Sim results are from `-- 1 5000 --averages`.
 
-| Total | MLB 2023 | MLB 2024 | MLB 2025 | **Target** | Sim, old rates | Sim, real rates |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Runs/game | 4.62 | 4.39 | 4.45 | **4.49** | 3.82 | 3.46 |
-| Hits/game | 8.40 | 8.20 | 8.26 | **8.29** | 8.64 | 7.70 |
-| K% | 22.7 | 22.6 | 22.2 | **22.5** | 22.6 | 27.1 |
-| BB% | 8.6 | 8.2 | 8.4 | **8.4** | 8.7 | 9.9 |
-| HBP% | 1.15 | 1.11 | 1.05 | **1.1** | 1.1 | 1.0 |
+| Total | MLB 2023 | MLB 2024 | MLB 2025 | **Target** | Sim, old rates | Sim, one set of real rates | Sim, real rates by count |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Runs/game | 4.62 | 4.39 | 4.45 | **4.49** | 3.82 | 3.46 | 3.73 |
+| Hits/game | 8.40 | 8.20 | 8.26 | **8.29** | 8.64 | 7.70 | 8.46 |
+| K% | 22.7 | 22.6 | 22.2 | **22.5** | 22.6 | 27.1 | 22.6 |
+| BB% | 8.6 | 8.2 | 8.4 | **8.4** | 8.7 | 9.9 | 8.2 |
+| HBP% | 1.15 | 1.11 | 1.05 | **1.1** | 1.1 | 1.0 | 1.1 |
 
-BB% includes intentional walks, which the sim doesn't have; without them it is 8.1.
+**Strikeouts and walks** match. BB% includes intentional walks, which the sim doesn't have; without them the target
+is 8.1, and the sim gives 8.1 over 100,000 games. With one set of rates for every count (BBCS-20) strikeouts and
+walks were both too high, because real batters swing more, and pitchers throw fewer called strikes, with two strikes.
 
-The real rates move most totals further from MLB. The old rates hit the K% and BB% targets only because contact
-and fair balls were set too high.
+**Hits** are slightly high because the sim's games are longer, not because batters hit better: hits per plate
+appearance are 22.1% against MLB's 22.0%. The sim plays 18.2 half-innings a game against MLB's 17.8, nearly all of it
+in extra innings. It has no automatic runner on second base, so a tied game goes on for 2.6 extra innings on
+average against MLB's 1.4, and 11.2% of games are tied after nine against 8.6%.
 
-**Strikeouts, walks and hits: the sim ignores the count.** Real players don't:
-
-| Count | Swing | Contact | Called strike |
-| --- | ---: | ---: | ---: |
-| 0-0 | 31.8 | 73.3 | 44.5 |
-| 3-0 | 9.3 | 83.1 | 62.9 |
-| 0-2 | 50.6 | 71.8 | 7.2 |
-| 3-2 | 70.4 | 80.3 | 22.1 |
-
-Working out an at-bat from this same data gives 27.1% strikeouts and 10.1% walks with one set of rates for every
-count, but **22.5% and 8.4% with separate rates for each count**, which are the MLB figures. (This check includes
-automatic balls and strikes, so its walk rate is slightly above the sim's. It was a one-off calculation using the
-parser in `tools/real_rates.py`; the script itself doesn't print rates by count.) More strikeouts and walks leave fewer
-balls in play, which is why hits are low too.
-
-**Runs** are low partly for the same reason, and partly because the sim leaves out ways to score. Of MLB's 4.49
-runs a game, about 0.53 score on outs, errors and fielder's choices, and 0.07 between at-bats (steals, wild
-pitches and so on). The sim scores on outs only during a double play, and has no errors, steals or wild pitches.
+**Runs** are low because the sim leaves out ways to score. Of MLB's 4.49 runs a game, about 0.53 score on outs,
+errors and fielder's choices, and 0.07 between at-bats (steals, wild pitches and so on). The sim scores on outs only
+during a double play, and has no errors, steals or wild pitches.
