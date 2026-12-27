@@ -184,5 +184,5 @@ in extra innings. It has no automatic runner on second base, so a tied game goes
 average against MLB's 1.4, and 11.2% of games are tied after nine against 8.6%.
 
 **Runs** are low because the sim leaves out ways to score. Of MLB's 4.49 runs a game, about 0.53 score on outs,
-errors and fielder's choices, and 0.07 between at-bats (steals, wild pitches and so on). The sim now scores 0.41 on
+errors and fielder's choices, and 0.07 between at-bats (steals, wild pitches and so on). The sim now scores 0.39 on
 outs (BBCS-22), but has no errors, steals or wild pitches.
