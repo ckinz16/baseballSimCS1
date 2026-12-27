@@ -35,9 +35,12 @@
                 return new(PitchType.FOUL);
             }
 
-            return Probability.IsHit()
-                ? new(PitchType.HIT, Probability.GetHitType())
-                : new(PitchType.OUTINPLAY);
+            if (Probability.IsHit())
+            {
+                return new(PitchType.HIT, Probability.GetHitType());
+            }
+
+            return new(Probability.IsError() ? PitchType.ERROR : PitchType.OUTINPLAY);
         }
     }
 }

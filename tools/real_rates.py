@@ -173,8 +173,21 @@ class Season:
         elif kind == "D" and 1 in bases:
             chance("1toH", 1, HOME)
 
+    def count_error(self, bases, moves):
+        """Mirrors Bases.AdvanceOnError: who moved up, and who took a second base if it was open."""
+        n = self.n
+        end = {b: moves.get(b, (b, False)) for b in bases}
+        for base in bases:
+            n["error_runner"] += 1
+            n["error_runner_up"] += end[base][0] > base and not end[base][1]
+            # Only runners on 1st and 2nd can take two. 3rd is open unless the runner ahead stopped there.
+            if base == 3 or (base == 1 and any(end[b] == (3, False) for b in bases if b > 1)):
+                continue
+            n["error_extra_open", base] += 1
+            n["error_extra", base] += end[base][0] >= base + 2 and not end[base][1]
+
     def count_in_play_out(self, kind, bases, outs, moves):
-        """Mirrors Probability.GetInPlayOut and Bases.AdvanceOnOut for a ball in play that wasn't a hit."""
+        """Mirrors Probability.GetInPlayOut and Bases.AdvanceOnOut for a ball in play that wasn't a hit or an error."""
         n = self.n
         out = [b for b in moves if moves[b][1]]
         dp_chance = outs < 2 and 1 in bases and len(out) < 3
@@ -273,6 +286,10 @@ class Season:
                         n["batter_out_on_hit"] += moves["B"][1]
                     elif in_play:
                         n["not_hit"] += 1
+                    if kind == "E":
+                        self.count_error(bases, moves)
+                        n["runs_on_error"] += sum(base == HOME and not out for base, out in moves.values())
+                    elif in_play and kind not in HITS:
                         self.count_in_play_out(out_kind(f[6]), bases, outs, moves)
                         if outs == 0 and len(bases) >= 2:
                             n["tp_chance"] += 1
@@ -328,6 +345,10 @@ def rates(n):
         ("Double play / chances", pct(n["dp"], n["dp_chance"]), n["dp_chance"]),
         ("Triple play / chances", pct(n["tp"], n["tp_chance"]), n["tp_chance"]),
         *((name, pct(n[part], n[whole]), n[whole]) for name, part, whole in (
+            ("Error / in play, not a hit", "E", "not_hit"),
+            ("Error, runner moves up", "error_runner_up", "error_runner"),
+            ("Error, 1st takes two bases", ("error_extra", 1), ("error_extra_open", 1)),
+            ("Error, 2nd takes two bases", ("error_extra", 2), ("error_extra_open", 2)),
             ("In the air, DP possible", ("dp_possible", "air"), ("dp_possible", "kind")),
             ("In the air, otherwise", ("dp_impossible", "air"), ("dp_impossible", "kind")),
             ("Double play / air chances", ("dp", "air"), ("dp_chance", "air")),
@@ -353,6 +374,8 @@ def rates(n):
         ("PA/game", pa / team_games, team_games),
         None,
         ("Reached on error / PA", pct(n["E"], pa), pa),
+        ("Reached on error/game", n["E"] / team_games, team_games),
+        ("Runs/game on errors", n["runs_on_error"] / team_games, team_games),
         ("Steals/game", n["steals"] / team_games, team_games),
         ("Runs/game on hits", n["runs_on_hit"] / team_games, team_games),
         ("Runs/game on walks and HBP", n["runs_on_free"] / team_games, team_games),
@@ -408,7 +431,7 @@ def main():
 
     print("\nTotals and checks (bad_halves: ended without exactly 3 outs; bad_moves: runner not on base;")
     print("bad_counts: at-bats whose last pitch isn't on the count Retrosheet gives)")
-    for key in ("games", "pa", "runs", "S", "D", "T", "H", "K", "W", "IW", "HP", "tp", "dp",
+    for key in ("games", "pa", "runs", "S", "D", "T", "H", "K", "W", "IW", "HP", "E", "tp", "dp",
                 "1to3_out", "2toH_out", "1toH_out", "1to3_try", "2toH_try", "1toH_try", "batter_out_on_hit",
                 "automatic", "unknown", "no_pitch_data", "no_out_kind", "halves", "bad_halves", "bad_moves",
                 "count_checked", "bad_counts"):

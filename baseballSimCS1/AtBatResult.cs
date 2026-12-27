@@ -10,6 +10,7 @@ namespace baseballSimCS1
         FORCEOUT,
         DOUBLEPLAY,
         TRIPLEPLAY,
+        REACHEDONERROR,
         WALK,
         HITBYPITCH,
         STRIKEOUTSWINGING,

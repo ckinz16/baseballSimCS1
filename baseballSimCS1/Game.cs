@@ -20,6 +20,7 @@
         private int HomeScore => boxScore.Home.Runs;
         private int AwayScore => boxScore.Away.Runs;
         private TeamStats BattingStats => topInning ? boxScore.Away : boxScore.Home;
+        private TeamStats FieldingStats => topInning ? boxScore.Home : boxScore.Away;
 
         public Game(Action<GameEvent>? onEvent = null)
         {
@@ -96,6 +97,9 @@
                 case PitchType.OUTINPLAY:
                     (result, outKind) = Probability.GetInPlayOut(inning.outs, bases.RunnerCount, bases.RunnerOnFirst);
                     break;
+                case PitchType.ERROR:
+                    result = AtBatResult.REACHEDONERROR;
+                    break;
                 case PitchType.HIT:
                     result = pitch.HitType!.Value.GetAtBatResult();
                     break;
@@ -117,6 +121,10 @@
             else if (result is AtBatResult.WALK or AtBatResult.HITBYPITCH)
             {
                 RecordFreeBase(ab.batter, result.Value);
+            }
+            else if (result == AtBatResult.REACHEDONERROR)
+            {
+                RecordError(ab.batter);
             }
             else
             {
@@ -148,6 +156,14 @@
         {
             RecordAtBat(batter, result);
             ScoreRuns(bases.AdvanceForced(batter));
+        }
+
+        /// <summary>The batter is safe at 1st on an error by the fielding team, and nobody is out.</summary>
+        private void RecordError(Batter batter)
+        {
+            FieldingStats.AddError();
+            RecordAtBat(batter, AtBatResult.REACHEDONERROR);
+            ScoreRuns(bases.AdvanceOnError(batter));
         }
 
         /// <summary>OutKind is null for a strikeout.</summary>

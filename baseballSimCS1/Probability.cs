@@ -66,16 +66,23 @@
         // Of those tries, how many end with the runner thrown out.
         private const double thrownOutPct = 3.5;
 
+        // Of balls in play that aren't hits: the batter is safe at 1st. The rest are outs.
+        private const double errorPct = 1.27;
+
+        // Chance that a runner takes two bases on an error instead of one, if the second is open.
+        private const double firstToThirdOnErrorPct = 44.4;
+        private const double secondToHomeOnErrorPct = 39.7;
+
         // Of outs on a ball in play, when the situation allows it (see GetInPlayOut).
-        private const double triplePlayPct = 0.1; // rare: 7 in 6,910 chances
+        private const double triplePlayPct = 0.1; // rare: 7 in 6,858 chances
 
         // Of outs on a ball in play: how many are in the air. The rest are on the ground.
-        private const double airOutPct = 52.5;
-        private const double airOutWhenDoublePlayPossiblePct = 51.8;
+        private const double airOutPct = 53.1;
+        private const double airOutWhenDoublePlayPossiblePct = 52.0;
 
-        // Double plays by kind of out. With the air rate above, they add up to 22.5% of all chances.
+        // Double plays by kind of out. With the air rate above, they add up to 22.6% of all chances.
         private const double doublePlayInAirPct = 3.4;
-        private const double doublePlayOnGroundPct = 43.0;
+        private const double doublePlayOnGroundPct = 43.5;
 
         // Of groundouts with a runner on 1st that aren't double plays.
         private const double forceOutPct = 55.3;
@@ -85,7 +92,7 @@
         private const double forceAtThirdPct = 14.2;             // runners on 1st and 2nd
         private const double forceAtThirdWithTwoOutsPct = 21.1;
         private const double loadedForceAtThirdPct = 5.4;        // bases loaded
-        private const double loadedForceAtThirdWithTwoOutsPct = 17.5;
+        private const double loadedForceAtThirdWithTwoOutsPct = 17.3;
         private const double loadedForceAtHomePct = 39.9;
         private const double loadedForceAtHomeWithTwoOutsPct = 2.2;
 
@@ -104,6 +111,9 @@
         public static bool IsFairBall(Count count) => Chance(RatesOn(count).FairBall);
 
         public static bool IsHit() => Chance(hitPct);
+
+        /// <summary>Whether a ball in play that isn't a hit is an error instead of an out.</summary>
+        public static bool IsError() => Chance(errorPct);
 
         public static bool IsHitByPitch(Count count) => Chance(RatesOn(count).HitByPitch);
 
@@ -135,6 +145,14 @@
             (HitType.SINGLE, 2) => Chance(secondToHomeOnSinglePct),
             (HitType.DOUBLE, 1) => Chance(firstToHomeOnDoublePct),
             _ => false,
+        };
+
+        /// <summary>Whether a runner takes two bases on an error. Only runners on 1st and 2nd can.</summary>
+        public static bool TakesExtraBaseOnError(int startBase) => startBase switch
+        {
+            1 => Chance(firstToThirdOnErrorPct),
+            2 => Chance(secondToHomeOnErrorPct),
+            _ => throw new ArgumentOutOfRangeException(nameof(startBase), startBase, null),
         };
 
         /// <summary>
