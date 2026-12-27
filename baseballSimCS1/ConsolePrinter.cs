@@ -68,7 +68,7 @@ namespace baseballSimCS1
         }
 
         /// <summary>
-        /// Runs per inning plus R and H. X marks a half-inning the home team didn't need to bat.
+        /// Runs per inning plus R, H and E. X marks a half-inning the home team didn't need to bat.
         /// </summary>
         private string GetLineScore(BoxScore boxScore)
         {
@@ -84,7 +84,8 @@ namespace baseballSimCS1
                     string cell = i < team.RunsByInning.Count ? team.RunsByInning[i].ToString() : "X";
                     row += cell.PadLeft(3);
                 }
-                return row + "  " + team.Runs.ToString().PadLeft(3) + team.Hits.ToString().PadLeft(3);
+                return row + "  " + team.Runs.ToString().PadLeft(3) + team.Hits.ToString().PadLeft(3)
+                    + team.Errors.ToString().PadLeft(3);
             }
 
             string header = "".PadRight(nameWidth);
@@ -92,7 +93,7 @@ namespace baseballSimCS1
             {
                 header += i.ToString().PadLeft(3);
             }
-            header += "  " + "R".PadLeft(3) + "H".PadLeft(3);
+            header += "  " + "R".PadLeft(3) + "H".PadLeft(3) + "E".PadLeft(3);
 
             return string.Join(Environment.NewLine, header, Row(awayName, boxScore.Away), Row(homeName, boxScore.Home));
         }
@@ -124,6 +125,7 @@ namespace baseballSimCS1
             AtBatResult.DOUBLE => "Double",
             AtBatResult.TRIPLE => "Triple",
             AtBatResult.HOMERUN => "HOME RUN",
+            AtBatResult.REACHEDONERROR => "Reached on error",
             AtBatResult.WALK => "Walk",
             AtBatResult.HITBYPITCH => "Hit by pitch",
             AtBatResult.OUT => $"{(e.OutKind == OutKind.AIR ? "Caught in the air" : "Groundout")}, {GetOutsStr(e.Outs)}",

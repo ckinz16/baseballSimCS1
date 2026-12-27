@@ -19,6 +19,9 @@ namespace baseballSimCS1
         public int Strikeouts { get; private set; }
         public int PlateAppearances { get; private set; }
 
+        /// <summary>Errors this team made in the field. The other stats are from its own at-bats.</summary>
+        public int Errors { get; private set; }
+
         public void StartInning()
         {
             runsByInning.Add(0);
@@ -27,6 +30,11 @@ namespace baseballSimCS1
         public void AddRun()
         {
             runsByInning[^1]++;
+        }
+
+        public void AddError()
+        {
+            Errors++;
         }
 
         public void AddAtBat(AtBatResult result)

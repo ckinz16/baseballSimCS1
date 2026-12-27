@@ -11,6 +11,7 @@ namespace baseballSimCS1
         FOUL,
         HITBYPITCH,
         OUTINPLAY,
+        ERROR,
         HIT,
     }
 }

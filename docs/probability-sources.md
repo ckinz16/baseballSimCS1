@@ -36,8 +36,8 @@ except the first three, hit by pitch and called strike, which it [looks up by co
 | Second to home on a single | 60 | 62.8 | 63.4 | 62.3 | 62.81 | 15,037 | **62.8** |
 | First to home on a double | 40 | 42.8 | 40.6 | 42.3 | 41.92 | 7,462 | **41.9** |
 | Thrown out (of those tries) | 5 | 3.6 | 3.2 | 3.7 | 3.54 | 20,766 | **3.5** |
-| Double play (of chances) | 20 | 23.6 | 22.3 | 21.6 | 22.50 | 47,532 | **22.5** |
-| Triple play (of chances) | 0.15 | 0.09 | 0.09 | 0.13 | 0.101 | 6,910 | **0.1** |
+| Double play (of chances) | 20 | 23.8 | 22.4 | 21.7 | 22.63 | 47,252 | **22.6** |
+| Triple play (of chances) | 0.15 | 0.09 | 0.09 | 0.13 | 0.102 | 6,858 | **0.1** |
 
 The triple play rate rests on only 7 plays, so it is a rough figure.
 
@@ -45,22 +45,23 @@ The sim doesn't use the overall double play rate directly. It gets there from th
 
 ## Outs on a ball in play
 
-Added in BBCS-22. Before it, runners moved on an out only during a double play.
+Added in BBCS-22. Before it, runners moved on an out only during a double play. BBCS-23 took errors out of these
+samples, and out of the double and triple play rates above, because the sim now rolls for an error first.
 
 | Rate | 2023 | 2024 | 2025 | All | Sample | Sim |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| In the air, double play possible | 51.4 | 51.8 | 52.2 | 51.80 | 47,530 | **51.8** |
-| In the air, otherwise | 51.7 | 52.8 | 53.1 | 52.53 | 204,987 | **52.5** |
-| Double play (of chances in the air) | 3.5 | 3.2 | 3.5 | 3.38 | 24,620 | **3.4** |
-| Double play (of chances on the ground) | 44.9 | 42.9 | 41.4 | 43.05 | 22,910 | **43.0** |
-| Force out (of groundouts), 0-1 outs | 57.5 | 56.1 | 52.5 | 55.31 | 11,744 | **55.3** |
-| Force out (of groundouts), 2 outs | 28.9 | 28.6 | 27.2 | 28.24 | 13,452 | **28.2** |
+| In the air, double play possible | 51.6 | 52.0 | 52.3 | 51.99 | 47,250 | **52.0** |
+| In the air, otherwise | 52.3 | 53.4 | 53.7 | 53.13 | 202,063 | **53.1** |
+| Double play (of chances in the air) | 3.5 | 3.2 | 3.5 | 3.39 | 24,565 | **3.4** |
+| Double play (of chances on the ground) | 45.3 | 43.3 | 41.7 | 43.47 | 22,685 | **43.5** |
+| Force out (of groundouts), 0-1 outs | 57.5 | 56.1 | 52.5 | 55.31 | 11,743 | **55.3** |
+| Force out (of groundouts), 2 outs | 28.9 | 28.6 | 27.2 | 28.24 | 13,449 | **28.2** |
 | Force out is at 3rd, runners on 1st and 2nd, 0-1 outs | 15.3 | 13.6 | 13.7 | 14.23 | 1,434 | **14.2** |
 | Force out is at 3rd, runners on 1st and 2nd, 2 outs | 21.1 | 22.9 | 19.2 | 21.09 | 958 | **21.1** |
 | Force out is at 3rd, bases loaded, 0-1 outs | 9.2 | 4.6 | 1.6 | 5.39 | 594 | **5.4** |
-| Force out is at 3rd, bases loaded, 2 outs | 21.3 | 12.7 | 17.0 | 17.52 | 371 | **17.5** |
+| Force out is at 3rd, bases loaded, 2 outs | 21.3 | 11.9 | 17.0 | 17.30 | 370 | **17.3** |
 | Force out is at home, bases loaded, 0-1 outs | 35.5 | 39.7 | 45.4 | 39.90 | 594 | **39.9** |
-| Force out is at home, bases loaded, 2 outs | 1.9 | 3.6 | 0.9 | 2.16 | 371 | **2.2** |
+| Force out is at home, bases loaded, 2 outs | 1.9 | 3.7 | 0.9 | 2.16 | 370 | **2.2** |
 | In the air: 1st to 2nd | 3.7 | 3.6 | 3.4 | 3.56 | 18,805 | **3.6** |
 | In the air: 2nd to 3rd | 27.7 | 26.5 | 27.3 | 27.17 | 12,371 | **27.2** |
 | In the air: 3rd to home | 57.7 | 61.0 | 61.6 | 60.07 | 6,233 | **60.1** |
@@ -69,7 +70,7 @@ Added in BBCS-22. Before it, runners moved on an out only during a double play.
 | Groundout: 3rd to home, not forced | 56.4 | 60.9 | 57.8 | 58.36 | 2,286 | **58.4** |
 
 **Double plays depend on the kind of out**, because they are 13 times as likely on the ground. The two rates and the
-air rate for those chances add up to the overall 22.5%.
+air rate for those chances add up to the overall 22.6%.
 
 These differ from the starting numbers in BBCS-22, which counted every runner. Here a runner counts only when the
 next base is open, because the sim rolls only then, and forced runners on groundouts are counted separately.
@@ -79,6 +80,29 @@ The sim simplifies three things:
 - On a force out, every other runner moves up a base.
 - A double play in the air always doubles off the runner on 1st, and any other runner stays put.
 - Runners move up one base at most.
+
+## Errors
+
+Added in BBCS-23. A ball in play that isn't a hit is first checked for an error; otherwise it is an out.
+
+| Rate | 2023 | 2024 | 2025 | All | Sample | Sim |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Error (of balls in play that aren't hits) | 1.29 | 1.32 | 1.20 | 1.27 | 252,523 | **1.27** |
+| Runner moves up at least one base | 95.8 | 94.9 | 93.0 | 94.65 | 1,439 | **always** |
+| 1st to 3rd, if 3rd is open | 46.1 | 47.3 | 39.2 | 44.38 | 489 | **44.4** |
+| 2nd to home | 36.8 | 41.7 | 40.8 | 39.69 | 572 | **39.7** |
+
+The batter is safe at 1st and nobody is out. Every runner moves up one base, and a runner on 1st or 2nd may take a
+second one. The result is close to MLB, per team per game: 0.22 errors in both, and 0.035 runs scoring on them
+against 0.036.
+
+The sim simplifies three things:
+
+- The batter always stops at 1st. In MLB 17% go further.
+- Runners never hold, and nobody is thrown out. In MLB an out is made on 0.6% of these plays.
+- No runner scores from 1st.
+
+Errors that only give a runner an extra base, such as a bad throw after a hit, are not in the sim.
 
 ## Pitch rates by count
 
@@ -142,12 +166,16 @@ The denominators match the sim's, which is why some differ from published figure
   the runner ahead did not stop at third, as in `Bases.AdvanceOnHit`.
 - **Thrown out** pools the three kinds of try, as the sim does. Separately they are 3.1% (first to third),
   3.1% (second to home) and 6.2% (first to home).
-- **Double play**: balls in play that were not hits, with a runner on first and fewer than two outs, where exactly
+- **Double play**: balls in play that were not hits or errors, with a runner on first and fewer than two outs, where exactly
   two outs were made. Most are grounders, but lineouts and flyouts that double off a runner count too.
-- **Triple play**: balls in play that were not hits, with nobody out and at least two runners on.
+- **Triple play**: balls in play that were not hits or errors, with nobody out and at least two runners on.
 - **In the air** covers fly balls, line drives and popups, bunts included; the rest are on the ground. It is out of
-  balls in play that were not hits, errors and fielder's choices included, because the sim makes them all outs. Six
+  balls in play that were not hits or errors, fielder's choices included, because the sim makes them all outs. Six
   plays with no recorded kind are left out.
+- **Error**: plays Retrosheet scores as the batter reaching on an error. A dropped third strike, or an error on a
+  hit or after an out, doesn't count.
+- **Two bases on an error**: a runner who was safe at least two bases on. 3rd is open unless the runner ahead
+  stopped there.
 - **Force out**: with a runner on 1st, plays on the ground with exactly one out, made by either the batter or a
   forced runner. The rate is how many were the runner. The rest are at 2nd when they aren't at 3rd or home.
 - **Moving up on an out**: the batter made the only out, with fewer than two outs before it. The next base is open
@@ -166,23 +194,24 @@ The denominators match the sim's, which is why some differ from published figure
 
 Targets are per team, from the same games. Sim results are from `-- 1 5000 --averages`.
 
-| Total | MLB 2023 | MLB 2024 | MLB 2025 | **Target** | Sim, old rates | Sim, one set of real rates | Sim, real rates by count | Sim, runners advance on outs |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Runs/game | 4.62 | 4.39 | 4.45 | **4.49** | 3.82 | 3.46 | 3.73 | 4.06 |
-| Hits/game | 8.40 | 8.20 | 8.26 | **8.29** | 8.64 | 7.70 | 8.46 | 8.46 |
-| K% | 22.7 | 22.6 | 22.2 | **22.5** | 22.6 | 27.1 | 22.6 | 22.5 |
-| BB% | 8.6 | 8.2 | 8.4 | **8.4** | 8.7 | 9.9 | 8.2 | 8.2 |
-| HBP% | 1.15 | 1.11 | 1.05 | **1.1** | 1.1 | 1.0 | 1.1 | 1.1 |
+| Total | MLB 2023 | MLB 2024 | MLB 2025 | **Target** | Sim, old rates | Sim, one set of real rates | Sim, real rates by count | Sim, runners advance on outs | Sim, errors |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Runs/game | 4.62 | 4.39 | 4.45 | **4.49** | 3.82 | 3.46 | 3.73 | 4.06 | 4.23 |
+| Hits/game | 8.40 | 8.20 | 8.26 | **8.29** | 8.64 | 7.70 | 8.46 | 8.46 | 8.55 |
+| K% | 22.7 | 22.6 | 22.2 | **22.5** | 22.6 | 27.1 | 22.6 | 22.5 | 22.6 |
+| BB% | 8.6 | 8.2 | 8.4 | **8.4** | 8.7 | 9.9 | 8.2 | 8.2 | 8.1 |
+| HBP% | 1.15 | 1.11 | 1.05 | **1.1** | 1.1 | 1.0 | 1.1 | 1.1 | 1.1 |
 
 **Strikeouts and walks** match. BB% includes intentional walks, which the sim doesn't have; without them the target
 is 8.1, and the sim gives 8.1 over 100,000 games. With one set of rates for every count (BBCS-20) strikeouts and
 walks were both too high, because real batters swing more, and pitchers throw fewer called strikes, with two strikes.
 
 **Hits** are slightly high because the sim's games are longer, not because batters hit better: hits per plate
-appearance are 22.1% against MLB's 22.0%. The sim plays 18.2 half-innings a game against MLB's 17.8, nearly all of it
-in extra innings. It has no automatic runner on second base, so a tied game goes on for 2.6 extra innings on
-average against MLB's 1.4, and 11.2% of games are tied after nine against 8.6%.
+appearance are 22.1% against MLB's 22.0%. The sim plays 18.1 half-innings a game against MLB's 17.8, nearly all of it
+in extra innings. It has no automatic runner on second base, so a tied game goes on for 2.4 extra innings on
+average against MLB's 1.4, and 10.4% of games are tied after nine against 8.6%.
 
 **Runs** are low because the sim leaves out ways to score. Of MLB's 4.49 runs a game, about 0.53 score on outs,
-errors and fielder's choices, and 0.07 between at-bats (steals, wild pitches and so on). The sim now scores 0.39 on
-outs (BBCS-22), but has no errors, steals or wild pitches.
+errors and fielder's choices, and 0.07 between at-bats (steals, wild pitches and so on). The sim now scores 0.41 on
+outs (BBCS-22) and 0.03 on errors (BBCS-23), but has no steals or wild pitches. Errors add 0.15 runs a game in all
+(4.06 to 4.21 over 100,000 games), mostly from the extra baserunner and the lost out.

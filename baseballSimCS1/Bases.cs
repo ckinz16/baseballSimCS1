@@ -74,6 +74,33 @@ namespace baseballSimCS1
         }
 
         /// <summary>
+        /// The batter is safe at 1st on an error. Every runner moves up one base, and a runner on 1st
+        /// or 2nd may take a second one if the runner ahead isn't on it.
+        /// </summary>
+        public List<Batter> AdvanceOnError(Batter batter)
+        {
+            List<(Batter Batter, int Base)> moved = new();
+
+            // Lead runner first, so each runner knows where the one ahead stopped.
+            int baseAhead = Home + 1;
+            foreach ((Batter runner, int start) in runners.OrderByDescending(r => r.Base))
+            {
+                int end = start + 1;
+                bool extraBaseIsOpen = end + 1 < baseAhead || end + 1 == Home;
+                if (end < Home && extraBaseIsOpen && Probability.TakesExtraBaseOnError(start))
+                {
+                    end++;
+                }
+                moved.Add((runner, end));
+                baseAhead = end;
+            }
+
+            moved.Add((batter, 1));
+            runners = moved;
+            return RemoveScored();
+        }
+
+        /// <summary>
         /// The batter makes the only out and the inning goes on. Each runner may move up one base if
         /// the runner ahead isn't still on it. On the ground, runners who are forced always move up.
         /// </summary>
