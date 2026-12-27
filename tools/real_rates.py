@@ -117,6 +117,18 @@ def parse(event):
     return kind, moves
 
 
+def out_kind(event):
+    """Returns "air" or "ground" for a ball in play that wasn't a hit, or None if it isn't recorded."""
+    event = re.sub(r"[!#?]", "", event).partition(".")[0]
+    basic = re.match(r"(?:\([^)]*\)|[^/(])*", event).group()
+    modifiers = event[len(basic):].split("/")
+    if any(re.match(r"B?G(\d|$|[+-])|G[DT]P", m) for m in modifiers):
+        return "ground"
+    if any(re.match(r"B?[PL](\d|$|[+-])|F(\d|$|[+-])|B?[FLP][DT]P|SF|IF$", m) for m in modifiers):
+        return "air"
+    return None
+
+
 class Season:
     def __init__(self):
         self.n = Counter()
@@ -160,6 +172,42 @@ class Season:
                 chance("1to3", 1, 3)
         elif kind == "D" and 1 in bases:
             chance("1toH", 1, HOME)
+
+    def count_in_play_out(self, kind, bases, outs, moves):
+        """Mirrors Probability.GetInPlayOut and Bases.AdvanceOnOut for a ball in play that wasn't a hit."""
+        n = self.n
+        out = [b for b in moves if moves[b][1]]
+        dp_chance = outs < 2 and 1 in bases and len(out) < 3
+        if kind is None:
+            n["no_out_kind"] += 1
+            return
+
+        situation = "dp_possible" if dp_chance else "dp_impossible"
+        n[situation, "kind"] += 1
+        n[situation, "air"] += kind == "air"
+        if dp_chance:
+            n["dp_chance", kind] += 1
+            n["dp", kind] += len(out) == 2
+        if len(out) != 1:
+            return
+
+        def forced(base):
+            return all(b in bases for b in range(1, base))
+
+        if kind == "ground" and 1 in bases and (out == ["B"] or forced(out[0])):
+            when = "2 outs" if outs == 2 else "0-1 outs"
+            n["force_chance", when] += 1
+            n["force", when] += out != ["B"]
+
+        if out == ["B"] and outs < 2:
+            end = {b: moves.get(b, (b, False))[0] for b in bases}
+            for base in bases:
+                # The next base is open unless the runner ahead stopped there.
+                if any(end[b] == base + 1 for b in bases if b > base and base + 1 < HOME):
+                    continue
+                name = "forced" if kind == "ground" and forced(base) else base
+                n["advance_open", kind, name] += 1
+                n["advance", kind, name] += end[base] > base
 
     def count_file(self, path):
         n = self.n
@@ -221,6 +269,7 @@ class Season:
                         n["batter_out_on_hit"] += moves["B"][1]
                     elif in_play:
                         n["not_hit"] += 1
+                        self.count_in_play_out(out_kind(f[6]), bases, outs, moves)
                         if outs == 0 and len(bases) >= 2:
                             n["tp_chance"] += 1
                             n["tp"] += play_outs == 3
@@ -274,6 +323,19 @@ def rates(n):
         ("Thrown out / tries", pct(thrown, tries), tries),
         ("Double play / chances", pct(n["dp"], n["dp_chance"]), n["dp_chance"]),
         ("Triple play / chances", pct(n["tp"], n["tp_chance"]), n["tp_chance"]),
+        *((name, pct(n[part], n[whole]), n[whole]) for name, part, whole in (
+            ("In the air, DP possible", ("dp_possible", "air"), ("dp_possible", "kind")),
+            ("In the air, otherwise", ("dp_impossible", "air"), ("dp_impossible", "kind")),
+            ("Double play / air chances", ("dp", "air"), ("dp_chance", "air")),
+            ("Double play / ground chances", ("dp", "ground"), ("dp_chance", "ground")),
+            ("Force / groundouts, 0-1 outs", ("force", "0-1 outs"), ("force_chance", "0-1 outs")),
+            ("Force / groundouts, 2 outs", ("force", "2 outs"), ("force_chance", "2 outs")),
+            ("Air out, 1st moves up", ("advance", "air", 1), ("advance_open", "air", 1)),
+            ("Air out, 2nd moves up", ("advance", "air", 2), ("advance_open", "air", 2)),
+            ("Air out, 3rd scores", ("advance", "air", 3), ("advance_open", "air", 3)),
+            ("Groundout, forced moves up", ("advance", "ground", "forced"), ("advance_open", "ground", "forced")),
+            ("Groundout, 2nd moves up", ("advance", "ground", 2), ("advance_open", "ground", 2)),
+            ("Groundout, 3rd scores", ("advance", "ground", 3), ("advance_open", "ground", 3)))),
         None,
         ("Runs/game", n["runs"] / team_games, team_games),
         ("Hits/game", hits / team_games, team_games),
@@ -341,7 +403,7 @@ def main():
     print("bad_counts: at-bats whose last pitch isn't on the count Retrosheet gives)")
     for key in ("games", "pa", "runs", "S", "D", "T", "H", "K", "W", "IW", "HP", "tp", "dp",
                 "1to3_out", "2toH_out", "1toH_out", "1to3_try", "2toH_try", "1toH_try", "batter_out_on_hit",
-                "automatic", "unknown", "no_pitch_data", "halves", "bad_halves", "bad_moves",
+                "automatic", "unknown", "no_pitch_data", "no_out_kind", "halves", "bad_halves", "bad_moves",
                 "count_checked", "bad_counts"):
         print(f"{key:32}" + "".join(f"{n[key]:10,}" for _, n in columns))
 

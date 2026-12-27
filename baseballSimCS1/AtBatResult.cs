@@ -7,6 +7,7 @@ namespace baseballSimCS1
         TRIPLE,
         HOMERUN,
         OUT,
+        FORCEOUT,
         DOUBLEPLAY,
         TRIPLEPLAY,
         WALK,

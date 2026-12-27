@@ -15,7 +15,8 @@ namespace baseballSimCS1
     /// <summary>Balls and Strikes include this pitch, so they reach 4 or 3 on a walk or strikeout.</summary>
     internal record PitchThrown(PitchType Type, int Balls, int Strikes, bool EndedAtBat) : GameEvent;
 
-    internal record AtBatEnded(Batter Batter, AtBatResult Result, int Outs) : GameEvent;
+    /// <summary>OutKind is set only for an out on a ball in play.</summary>
+    internal record AtBatEnded(Batter Batter, AtBatResult Result, int Outs, OutKind? OutKind = null) : GameEvent;
 
     internal record RunScored(Batter Runner, int AwayScore, int HomeScore) : GameEvent;
 

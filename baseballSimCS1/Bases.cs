@@ -68,12 +68,48 @@ namespace baseballSimCS1
         }
 
         /// <summary>
-        /// A double play that leaves the inning going: the runner on 1st is out at 2nd and the batter
-        /// is out at 1st, while any other runners move up a base.
+        /// The batter makes the only out and the inning goes on. Each runner may move up one base if
+        /// the runner ahead isn't still on it. On the ground, runners who are forced always move up.
         /// </summary>
-        public List<Batter> AdvanceOnDoublePlay()
+        public List<Batter> AdvanceOnOut(OutKind kind)
         {
-            runners = runners.Where(r => r.Base != 1).Select(r => (r.Batter, r.Base + 1)).ToList();
+            List<(Batter Batter, int Base)> moved = new();
+
+            // Lead runner first, so each runner knows where the one ahead stopped.
+            int baseAhead = Home + 1;
+            foreach ((Batter runner, int start) in runners.OrderByDescending(r => r.Base))
+            {
+                bool nextBaseIsOpen = start + 1 < baseAhead;
+                bool movesUp = nextBaseIsOpen &&
+                    ((kind == OutKind.GROUND && IsForced(start)) || Probability.AdvancesOnOut(kind, start));
+                int end = movesUp ? start + 1 : start;
+                moved.Add((runner, end));
+                baseAhead = end;
+            }
+
+            runners = moved;
+            return RemoveScored();
+        }
+
+        /// <summary>
+        /// A force out that leaves the inning going: the runner on 1st is out at 2nd, the batter is
+        /// safe at 1st, and any other runners move up a base.
+        /// </summary>
+        public List<Batter> AdvanceOnForceOut(Batter batter)
+        {
+            List<Batter> scored = AdvanceOnDoublePlay(OutKind.GROUND);
+            runners.Add((batter, 1));
+            return scored;
+        }
+
+        /// <summary>
+        /// A double play that leaves the inning going: the batter and the runner on 1st are out. Any
+        /// other runners move up a base on the ground, and stay put on a ball in the air.
+        /// </summary>
+        public List<Batter> AdvanceOnDoublePlay(OutKind kind)
+        {
+            int bases = kind == OutKind.GROUND ? 1 : 0;
+            runners = runners.Where(r => r.Base != 1).Select(r => (r.Batter, r.Base + bases)).ToList();
             return RemoveScored();
         }
 
@@ -93,6 +129,12 @@ namespace baseballSimCS1
                 2 => $"Runners on {occupied[0]} and {occupied[1]}",
                 _ => "Bases loaded",
             };
+        }
+
+        /// <summary>A runner is forced when every base behind them is full.</summary>
+        private bool IsForced(int runnerBase)
+        {
+            return runners.Count(r => r.Base < runnerBase) == runnerBase - 1;
         }
 
         private List<Batter> RemoveScored()

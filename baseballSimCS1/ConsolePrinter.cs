@@ -40,7 +40,7 @@ namespace baseballSimCS1
                     break;
 
                 case AtBatEnded e:
-                    Console.WriteLine($"  {GetResultStr(e.Result, e.Outs)}");
+                    Console.WriteLine($"  {GetResultStr(e.Result, e.OutKind, e.Outs)}");
                     break;
 
                 case RunScored e:
@@ -119,7 +119,7 @@ namespace baseballSimCS1
             _ => type.ToString(),
         };
 
-        private static string GetResultStr(AtBatResult result, int outs) => result switch
+        private static string GetResultStr(AtBatResult result, OutKind? outKind, int outs) => result switch
         {
             AtBatResult.SINGLE => "Single",
             AtBatResult.DOUBLE => "Double",
@@ -127,13 +127,17 @@ namespace baseballSimCS1
             AtBatResult.HOMERUN => "HOME RUN",
             AtBatResult.WALK => "Walk",
             AtBatResult.HITBYPITCH => "Hit by pitch",
-            AtBatResult.OUT => $"Out on a ball in play, {GetOutsStr(outs)}",
-            AtBatResult.DOUBLEPLAY => $"Double play, {GetOutsStr(outs)}",
-            AtBatResult.TRIPLEPLAY => $"Triple play, {GetOutsStr(outs)}",
+            AtBatResult.OUT => $"{(outKind == OutKind.AIR ? "Caught in the air" : "Groundout")}, {GetOutsStr(outs)}",
+            AtBatResult.FORCEOUT => $"Groundout, runner forced out at 2nd and batter safe at 1st, {GetOutsStr(outs)}",
+            AtBatResult.DOUBLEPLAY => $"Double play {GetOutKindStr(outKind)}, {GetOutsStr(outs)}",
+            AtBatResult.TRIPLEPLAY => $"Triple play {GetOutKindStr(outKind)}, {GetOutsStr(outs)}",
             AtBatResult.STRIKEOUTSWINGING => $"Strikeout swinging, {GetOutsStr(outs)}",
             AtBatResult.STRIKEOUTLOOKING => $"Strikeout looking, {GetOutsStr(outs)}",
             _ => result.ToString(),
         };
+
+        private static string GetOutKindStr(OutKind? outKind) =>
+            outKind == OutKind.AIR ? "on a ball in the air" : "on a ground ball";
 
         private static string GetOutsStr(int outs) => outs == 1 ? "1 out" : $"{outs} outs";
 
