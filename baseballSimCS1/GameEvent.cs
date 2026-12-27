@@ -26,5 +26,8 @@ namespace baseballSimCS1
     /// <summary>A runner was out trying for Base (4 is home). Outs includes this one.</summary>
     internal record RunnerThrownOut(Batter Runner, int Base, int Outs) : GameEvent;
 
+    /// <summary>A runner tried to steal Base. Outs includes this one if they were caught.</summary>
+    internal record StealAttempted(Batter Runner, int Base, bool Safe, int Outs) : GameEvent;
+
     internal record GameEnded(int Seed, BoxScore BoxScore) : GameEvent;
 }

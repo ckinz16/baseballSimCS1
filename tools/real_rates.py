@@ -186,6 +186,21 @@ class Season:
             n["error_extra_open", base] += 1
             n["error_extra", base] += end[base][0] >= base + 2 and not end[base][1]
 
+    def count_steals(self, new_pitches, event, bases, moves):
+        """Mirrors Bases.TrySteal: on each pitch, a runner whose next base is open may try to steal it."""
+        n = self.n
+        pitches = sum(p in IN_PLAY + FOUL + MISS + CALLED + BALL + HIT_BATTER for p in new_pitches)
+        for base in (2, 3):
+            # At most one of the two is possible at a time. In a double steal, only the lead runner counts.
+            if base - 1 not in bases or base in bases:
+                continue
+            n["steal_chance", base] += pitches
+            stolen = f"SB{base}" in event
+            if stolen or f"CS{base}" in event:
+                n["steal_try", base] += 1
+                # A runner who is safe on an error made the base, though it is scored as caught stealing.
+                n["steal", base] += stolen or not moves[base - 1][1]
+
     def count_in_play_out(self, kind, bases, outs, moves):
         """Mirrors Probability.GetInPlayOut and Bases.AdvanceOnOut for a ball in play that wasn't a hit or an error."""
         n = self.n
@@ -229,6 +244,7 @@ class Season:
     def count_file(self, path):
         n = self.n
         half, bases, outs, pending, auto_runner = None, set(), 0, "", None
+        steal_seen = ""  # the pitches of this at-bat already passed to count_steals
 
         def end_half(last_of_game):
             if half is not None:
@@ -242,7 +258,7 @@ class Season:
             f = line.split(",")
             if f[0] == "id":
                 end_half(True)
-                half, bases, outs, pending = None, set(), 0, ""
+                half, bases, outs, pending, steal_seen = None, set(), 0, "", ""
                 n["games"] += 1
             elif f[0] == "radj":
                 # The automatic runner in extra innings. Usually listed after a no-play line of the
@@ -251,7 +267,7 @@ class Season:
             elif f[0] == "play":
                 if half != (f[1], f[2]):
                     end_half(False)
-                    half, bases, outs, pending = (f[1], f[2]), set(), 0, ""
+                    half, bases, outs, pending, steal_seen = (f[1], f[2]), set(), 0, "", ""
 
                 kind, moves = parse(f[6])
                 if kind in ("NP", "FL"):
@@ -260,6 +276,10 @@ class Season:
                 if auto_runner:
                     bases.add(auto_runner)
                     auto_runner = None
+
+                n["bad_sequences"] += not f[5].startswith(steal_seen)
+                self.count_steals(f[5][len(steal_seen):], f[6], bases, moves)
+                steal_seen = f[5] if kind == "RUN" else ""
 
                 if kind == "RUN":
                     pending = f[5]
@@ -308,6 +328,7 @@ class Season:
                 after |= {base for base, out in moves.values() if not out and base < HOME}
                 outs += sum(out for _, out in moves.values())
                 n["steals"] += len(re.findall(r"SB[23H]", f[6]))
+                n["caught_stealing"] += len(re.findall(r"CS[23H]", f[6]))
                 bases = after
         end_half(True)
 
@@ -349,6 +370,10 @@ def rates(n):
             ("Error, runner moves up", "error_runner_up", "error_runner"),
             ("Error, 1st takes two bases", ("error_extra", 1), ("error_extra_open", 1)),
             ("Error, 2nd takes two bases", ("error_extra", 2), ("error_extra_open", 2)),
+            ("Steal of 2nd tries / pitches", ("steal_try", 2), ("steal_chance", 2)),
+            ("Steal of 3rd tries / pitches", ("steal_try", 3), ("steal_chance", 3)),
+            ("Steal of 2nd, safe / tries", ("steal", 2), ("steal_try", 2)),
+            ("Steal of 3rd, safe / tries", ("steal", 3), ("steal_try", 3)),
             ("In the air, DP possible", ("dp_possible", "air"), ("dp_possible", "kind")),
             ("In the air, otherwise", ("dp_impossible", "air"), ("dp_impossible", "kind")),
             ("Double play / air chances", ("dp", "air"), ("dp_chance", "air")),
@@ -377,6 +402,10 @@ def rates(n):
         ("Reached on error/game", n["E"] / team_games, team_games),
         ("Runs/game on errors", n["runs_on_error"] / team_games, team_games),
         ("Steals/game", n["steals"] / team_games, team_games),
+        ("Caught stealing/game", n["caught_stealing"] / team_games, team_games),
+        ("Steals of 2nd/game, as in sim", n["steal", 2] / team_games, team_games),
+        ("Steals of 3rd/game, as in sim", n["steal", 3] / team_games, team_games),
+        ("Caught/game, as in sim", sum(n["steal_try", b] - n["steal", b] for b in (2, 3)) / team_games, team_games),
         ("Runs/game on hits", n["runs_on_hit"] / team_games, team_games),
         ("Runs/game on walks and HBP", n["runs_on_free"] / team_games, team_games),
         ("Runs/game on outs and errors", n["runs_on_other"] / team_games, team_games),
@@ -430,11 +459,12 @@ def main():
               + f"{pitches:11,}{totals['in_play', count]:10,}")
 
     print("\nTotals and checks (bad_halves: ended without exactly 3 outs; bad_moves: runner not on base;")
-    print("bad_counts: at-bats whose last pitch isn't on the count Retrosheet gives)")
+    print("bad_counts: at-bats whose last pitch isn't on the count Retrosheet gives; bad_sequences: plays whose")
+    print("pitches don't start with the ones already listed for that at-bat)")
     for key in ("games", "pa", "runs", "S", "D", "T", "H", "K", "W", "IW", "HP", "E", "tp", "dp",
                 "1to3_out", "2toH_out", "1toH_out", "1to3_try", "2toH_try", "1toH_try", "batter_out_on_hit",
                 "automatic", "unknown", "no_pitch_data", "no_out_kind", "halves", "bad_halves", "bad_moves",
-                "count_checked", "bad_counts"):
+                "count_checked", "bad_counts", "bad_sequences"):
         print(f"{key:32}" + "".join(f"{n[key]:10,}" for _, n in columns))
 
 

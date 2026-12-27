@@ -21,18 +21,16 @@ namespace baseballSimCS1
             currentBatter = 1;
         }
 
-        /// <summary>Returns the batter who is due up and moves the order along.</summary>
-        public Batter NextBatter()
-        {
-            Batter batter = batters[currentBatter - 1];
+        public Batter BatterDueUp => batters[currentBatter - 1];
 
+        /// <summary>Moves the order along, once the batter due up has finished an at-bat.</summary>
+        public void MoveToNextBatter()
+        {
             currentBatter++;
             if (currentBatter > 9)
             {
                 currentBatter = 1;
             }
-
-            return batter;
         }
 
         private List<Player> AssignPositions(List<Player> players)

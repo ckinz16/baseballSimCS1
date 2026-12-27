@@ -45,6 +45,14 @@
             },
         };
 
+        // Chance on each pitch that a runner tries to steal the next base, if it is open.
+        private const double stealSecondTryPct = 2.40;
+        private const double stealThirdTryPct = 0.54;
+
+        // Of those tries, how many are safe. The rest are caught stealing.
+        private const double stealSecondSafePct = 78.5;
+        private const double stealThirdSafePct = 82.0;
+
         // Of fair balls, home runs included. The same on every count, as are the hit types: they do
         // change with the count, but using that wouldn't move the totals (docs/probability-sources.md).
         private const double hitPct = 32.4;
@@ -109,6 +117,21 @@
         public static bool MadeContact(Count count) => Chance(RatesOn(count).Contact);
 
         public static bool IsFairBall(Count count) => Chance(RatesOn(count).FairBall);
+
+        /// <summary>Rolled before each pitch, for a runner whose next base is open.</summary>
+        public static bool TriesToSteal(int targetBase) => targetBase switch
+        {
+            2 => Chance(stealSecondTryPct),
+            3 => Chance(stealThirdTryPct),
+            _ => throw new ArgumentOutOfRangeException(nameof(targetBase), targetBase, null),
+        };
+
+        public static bool IsStealSafe(int targetBase) => targetBase switch
+        {
+            2 => Chance(stealSecondSafePct),
+            3 => Chance(stealThirdSafePct),
+            _ => throw new ArgumentOutOfRangeException(nameof(targetBase), targetBase, null),
+        };
 
         public static bool IsHit() => Chance(hitPct);
 
