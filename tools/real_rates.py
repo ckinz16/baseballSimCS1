@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""Counts the real MLB value of every rate in Probability.cs from Retrosheet play-by-play.
+
+Usage: python3 tools/real_rates.py [--data DIR] [season ...]      (default: 2023 2024 2025)
+
+Event files are downloaded into DIR (default: retrosheet-data, ignored by git) the first time.
+Each rate uses the same denominator as the sim; docs/probability-sources.md explains them.
+
+The information used here was obtained free of charge from and is copyrighted by Retrosheet.
+Interested parties may contact Retrosheet at "www.retrosheet.org".
+"""
+import argparse
+import re
+import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+MIRROR = "https://raw.githubusercontent.com/chadwickbureau/retrosheet/master/seasons"
+
+# Pitch codes: https://www.retrosheet.org/eventfile.htm
+IN_PLAY = "XY"
+FOUL = "FLR"      # L is a foul bunt
+MISS = "SMQTO"    # T and O are foul tips: strike three with two strikes, so a miss in the sim
+CALLED = "C"
+BALL = "BP"       # P is a pitchout
+HIT_BATTER = "H"
+# Not counted as pitches: A and V (automatic strike/ball), I (intentional ball), N (no pitch),
+# K and U (unknown), and pickoff throws and other markers.
+
+HITS = {"S": 1, "D": 2, "T": 3, "H": 4}
+HOME = 4
+
+
+def fetch(season, data):
+    """Returns the season's event files, downloading any that are missing."""
+    folder = data / str(season)
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def get(name):
+        path = folder / name
+        if not path.exists():
+            with urllib.request.urlopen(f"{MIRROR}/{season}/{name}", timeout=60) as response:
+                path.write_bytes(response.read())
+        return path
+
+    teams = [line.split(",") for line in get(f"TEAM{season}").read_text().splitlines()]
+    # ALS and NLS are the All-Star teams.
+    names = [f"{season}{t[0]}.EV{t[1]}" for t in teams if t[0] not in ("ALS", "NLS")]
+    with ThreadPoolExecutor(8) as pool:
+        return list(pool.map(get, names))
+
+
+def is_out(notes):
+    """An X advance is an out unless its notes hold an error and no clean fielding play."""
+    groups = re.findall(r"\(([^)]*)\)", notes)
+    error = any(re.match(r"\d*E\d", g) for g in groups)
+    return not error or any(re.match(r"\d+(/|$)", g) for g in groups)
+
+
+def parse(event):
+    """Returns (kind, moves): moves maps "B", 1, 2, 3 to (base, is_out) for whoever moved."""
+    event = re.sub(r"[!#?]", "", event)
+    play, _, advances = event.partition(".")
+    # Modifiers start at the first slash outside parentheses.
+    basic = re.match(r"(?:\([^)]*\)|[^/(])*", play).group()
+    main, _, extra = basic.partition("+")
+    moves = {}
+    running = basic
+
+    if re.match(r"(S|D|T)(\d|$)|DGR|HR|H(\d|$)", main):
+        kind = main[0]
+        moves["B"] = (HITS[kind], False)
+        running = ""
+    elif re.match(r"HP", main):
+        kind, moves["B"], running = "HP", (1, False), ""
+    elif re.match(r"IW?$", main):
+        kind, moves["B"], running = "IW", (1, False), extra
+    elif re.match(r"W$", main):
+        kind, moves["B"], running = "W", (1, False), extra
+    elif re.match(r"K", main):
+        kind, moves["B"], running = "K", (1, True), extra
+    elif main == "C":
+        kind, moves["B"], running = "CI", (1, False), ""
+    elif re.match(r"\d*E\d", main):
+        kind, moves["B"], running = "E", (1, False), ""
+    elif re.match(r"FC", main):
+        kind, moves["B"], running = "FC", (1, False), ""
+    elif re.match(r"\d", main):
+        kind, running = "OUT", ""
+        for base in re.findall(r"\(([B123])\)", main):
+            moves["B" if base == "B" else int(base)] = (1 if base == "B" else int(base) + 1, True)
+        if "B" not in moves:
+            # Ending on a fielder means the last out was the batter; ending on (1) was a force.
+            moves["B"] = (1, not main.endswith(")"))
+    elif re.match(r"NP|FLE", main):
+        return main[:2], {}
+    else:
+        kind = "RUN"
+
+    for part in running.split(";") if running else []:
+        if m := re.match(r"SB([23H])", part):
+            base = HOME if m[1] == "H" else int(m[1])
+            moves[base - 1] = (base, False)
+        elif m := re.match(r"(?:PO)?CS([23H])(.*)", part):
+            base = HOME if m[1] == "H" else int(m[1])
+            moves[base - 1] = (base, is_out(m[2]))
+        elif m := re.match(r"PO([123])(.*)", part):
+            moves[int(m[1])] = (int(m[1]), is_out(m[2]))
+
+    for part in advances.split(";") if advances else []:
+        m = re.match(r"([B123])([-X])([123H])(.*)", part)
+        start = "B" if m[1] == "B" else int(m[1])
+        base = HOME if m[3] == "H" else int(m[3])
+        moves[start] = (base, m[2] == "X" and is_out(m[4]))
+    return kind, moves
+
+
+class Season:
+    def __init__(self):
+        self.n = Counter()
+
+    def count_pitches(self, sequence):
+        for pitch in sequence:
+            for name, codes in (("in_play", IN_PLAY), ("foul", FOUL), ("miss", MISS), ("called", CALLED),
+                                ("ball", BALL), ("hbp_pitch", HIT_BATTER), ("automatic", "AV"), ("unknown", "KU")):
+                if pitch in codes:
+                    self.n[name] += 1
+
+    def count_extra_bases(self, kind, bases, moves):
+        """Mirrors Bases.AdvanceOnHit: who could try for one more base, who did, who was out."""
+        n = self.n
+        end = {b: moves.get(b, (b, False)) for b in bases}
+
+        def chance(name, start, target):
+            base, out = end[start]
+            n[name + "_open"] += 1
+            if base >= target:
+                n[name + "_try"] += 1
+                n[name + "_out"] += out
+
+        if kind == "S":
+            if 2 in bases:
+                chance("2toH", 2, HOME)
+            # 3rd is open unless the runner ahead stopped there.
+            if 1 in bases and not any(end[b] == (3, False) for b in bases if b > 1):
+                chance("1to3", 1, 3)
+        elif kind == "D" and 1 in bases:
+            chance("1toH", 1, HOME)
+
+    def count_file(self, path):
+        n = self.n
+        half, bases, outs, pending, auto_runner = None, set(), 0, "", None
+
+        def end_half(last_of_game):
+            if half is not None:
+                self.count_pitches(pending)  # an at-bat cut short by a runner's out
+                n["halves"] += 1
+                # The last half of a game can end early on a walk-off or rain.
+                if outs != 3 and not last_of_game:
+                    n["bad_halves"] += 1
+
+        for line in path.read_text(encoding="latin-1").splitlines():
+            f = line.split(",")
+            if f[0] == "id":
+                end_half(True)
+                half, bases, outs, pending = None, set(), 0, ""
+                n["games"] += 1
+            elif f[0] == "radj":
+                # The automatic runner in extra innings. Usually listed after a no-play line of the
+                # new half, but possibly before any line of it, so apply it at the next real play.
+                auto_runner = int(f[2])
+            elif f[0] == "play":
+                if half != (f[1], f[2]):
+                    end_half(False)
+                    half, bases, outs, pending = (f[1], f[2]), set(), 0, ""
+
+                kind, moves = parse(f[6])
+                if kind in ("NP", "FL"):
+                    pending = f[5] or pending
+                    continue
+                if auto_runner:
+                    bases.add(auto_runner)
+                    auto_runner = None
+
+                if kind == "RUN":
+                    pending = f[5]
+                else:
+                    # A sequence repeats the pitches from earlier lines of the same at-bat.
+                    self.count_pitches(f[5])
+                    pending = ""
+                    n["pa"] += 1
+                    n[kind] += 1
+                    in_play = kind in ("S", "D", "T", "H", "E", "FC", "OUT")
+                    n["bip"] += in_play
+                    n["no_pitch_data"] += in_play and not re.search("[XY]", f[5])
+                    play_outs = sum(out for _, out in moves.values())
+                    if kind in HITS:
+                        self.count_extra_bases(kind, bases, moves)
+                        n["batter_out_on_hit"] += moves["B"][1]
+                    elif in_play:
+                        n["not_hit"] += 1
+                        if outs == 0 and len(bases) >= 2:
+                            n["tp_chance"] += 1
+                            n["tp"] += play_outs == 3
+                        if outs < 2 and 1 in bases and play_outs < 3:
+                            n["dp_chance"] += 1
+                            n["dp"] += play_outs == 2
+
+                runs = sum(base == HOME and not out for base, out in moves.values())
+                n["runs"] += runs
+                n["runs_on_" + ("hit" if kind in HITS else "free" if kind in ("W", "IW", "HP")
+                                else "running" if kind == "RUN" else "other")] += runs
+                bad = [b for b in moves if b != "B" and b not in bases]
+                n["bad_moves"] += len(bad)
+                after = {b for b in bases if b not in moves}
+                after |= {base for base, out in moves.values() if not out and base < HOME}
+                outs += sum(out for _, out in moves.values())
+                n["steals"] += len(re.findall(r"SB[23H]", f[6]))
+                bases = after
+        end_half(True)
+
+
+def pct(a, b):
+    return 100 * a / b
+
+
+def rates(n):
+    fair = n["in_play"]
+    contact = fair + n["foul"]
+    swings = contact + n["miss"]
+    taken = n["called"] + n["ball"] + n["hbp_pitch"]
+    hits = sum(n[k] for k in HITS)
+    tries = sum(n[k + "_try"] for k in ("1to3", "2toH", "1toH"))
+    thrown = sum(n[k + "_out"] for k in ("1to3", "2toH", "1toH"))
+    team_games = 2 * n["games"]
+    pa = n["pa"]
+    walks = n["W"] + n["IW"]
+    return [
+        ("Swing / pitches", pct(swings, swings + taken), swings + taken),
+        ("Contact / swings", pct(contact, swings), swings),
+        ("Fair / contact", pct(fair, contact), contact),
+        ("Hit / fair", pct(hits, n["bip"]), n["bip"]),
+        ("HBP / taken", pct(n["hbp_pitch"], taken), taken),
+        ("Called strike / taken, not HBP", pct(n["called"], taken - n["hbp_pitch"]), taken - n["hbp_pitch"]),
+        ("Single / hits", pct(n["S"], hits), hits),
+        ("Double / hits", pct(n["D"], hits), hits),
+        ("Triple / hits", pct(n["T"], hits), hits),
+        ("Home run / hits", pct(n["H"], hits), hits),
+        ("1st to 3rd tries on single", pct(n["1to3_try"], n["1to3_open"]), n["1to3_open"]),
+        ("2nd to home tries on single", pct(n["2toH_try"], n["2toH_open"]), n["2toH_open"]),
+        ("1st to home tries on double", pct(n["1toH_try"], n["1toH_open"]), n["1toH_open"]),
+        ("Thrown out / tries", pct(thrown, tries), tries),
+        ("Double play / chances", pct(n["dp"], n["dp_chance"]), n["dp_chance"]),
+        ("Triple play / chances", pct(n["tp"], n["tp_chance"]), n["tp_chance"]),
+        None,
+        ("Runs/game", n["runs"] / team_games, team_games),
+        ("Hits/game", hits / team_games, team_games),
+        ("K%", pct(n["K"], pa), pa),
+        ("BB%", pct(walks, pa), pa),
+        ("BB% without intentional walks", pct(n["W"], pa - n["IW"]), pa - n["IW"]),
+        ("HBP%", pct(n["HP"], pa), pa),
+        ("PA/game", pa / team_games, team_games),
+        None,
+        ("Reached on error / PA", pct(n["E"], pa), pa),
+        ("Steals/game", n["steals"] / team_games, team_games),
+        ("Runs/game on hits", n["runs_on_hit"] / team_games, team_games),
+        ("Runs/game on walks and HBP", n["runs_on_free"] / team_games, team_games),
+        ("Runs/game on outs and errors", n["runs_on_other"] / team_games, team_games),
+        ("Runs/game between at-bats", n["runs_on_running"] / team_games, team_games),
+    ]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("seasons", nargs="*", type=int, default=[2023, 2024, 2025])
+    parser.add_argument("--data", type=Path, default=Path("retrosheet-data"))
+    args = parser.parse_args()
+
+    columns = []
+    for season in args.seasons:
+        counts = Season()
+        for path in fetch(season, args.data):
+            counts.count_file(path)
+        columns.append((str(season), counts.n))
+    if len(columns) > 1:
+        columns.append(("All", sum((n for _, n in columns), Counter())))
+
+    print(f"{'':32}" + "".join(f"{name:>10}" for name, _ in columns) + f"{'Sample':>12}")
+    for rows in zip(*(rates(n) for _, n in columns)):
+        if rows[0] is None:
+            print()
+            continue
+        print(f"{rows[0][0]:32}" + "".join(f"{r[1]:10.3f}" for r in rows) + f"{rows[-1][2]:12,}")
+
+    print("\nTotals and checks (bad_halves: ended without exactly 3 outs; bad_moves: runner not on base)")
+    for key in ("games", "pa", "runs", "S", "D", "T", "H", "K", "W", "IW", "HP", "tp", "dp",
+                "1to3_out", "2toH_out", "1toH_out", "1to3_try", "2toH_try", "1toH_try", "batter_out_on_hit",
+                "automatic", "unknown", "no_pitch_data", "halves", "bad_halves", "bad_moves"):
+        print(f"{key:32}" + "".join(f"{n[key]:10,}" for _, n in columns))
+
+
+if __name__ == "__main__":
+    main()
