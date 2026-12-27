@@ -16,6 +16,12 @@ namespace baseballSimCS1
         public bool RunnerOnFirst => runners.Any(r => r.Base == 1);
 
         /// <summary>
+        /// How many runners have to move when the batter reaches 1st: the unbroken chain from 1st.
+        /// </summary>
+        public int ForcedRunnerCount =>
+            Enumerable.Range(1, 3).TakeWhile(b => runners.Any(r => r.Base == b)).Count();
+
+        /// <summary>
         /// A hit: the batter and every runner move up the same number of bases, and a runner may
         /// try for one more if it isn't blocked by the runner ahead. At most one runner is thrown out
         /// trying, since the defense gets one throw; any runner who scores does so ahead of that out.
@@ -74,14 +80,14 @@ namespace baseballSimCS1
         public List<Batter> AdvanceOnOut(OutKind kind)
         {
             List<(Batter Batter, int Base)> moved = new();
+            int forced = kind == OutKind.GROUND ? ForcedRunnerCount : 0;
 
             // Lead runner first, so each runner knows where the one ahead stopped.
             int baseAhead = Home + 1;
             foreach ((Batter runner, int start) in runners.OrderByDescending(r => r.Base))
             {
                 bool nextBaseIsOpen = start + 1 < baseAhead;
-                bool movesUp = nextBaseIsOpen &&
-                    ((kind == OutKind.GROUND && IsForced(start)) || Probability.AdvancesOnOut(kind, start));
+                bool movesUp = nextBaseIsOpen && (start <= forced || Probability.AdvancesOnOut(kind, start));
                 int end = movesUp ? start + 1 : start;
                 moved.Add((runner, end));
                 baseAhead = end;
@@ -92,12 +98,13 @@ namespace baseballSimCS1
         }
 
         /// <summary>
-        /// A force out that leaves the inning going: the runner on 1st is out at 2nd, the batter is
-        /// safe at 1st, and any other runners move up a base.
+        /// A force out that leaves the inning going: the runner heading for forceBase is out, the
+        /// batter is safe at 1st, and any other runners move up a base.
         /// </summary>
-        public List<Batter> AdvanceOnForceOut(Batter batter)
+        public List<Batter> AdvanceOnForceOut(Batter batter, int forceBase)
         {
-            List<Batter> scored = AdvanceOnDoublePlay(OutKind.GROUND);
+            runners = runners.Where(r => r.Base != forceBase - 1).Select(r => (r.Batter, r.Base + 1)).ToList();
+            List<Batter> scored = RemoveScored();
             runners.Add((batter, 1));
             return scored;
         }
@@ -129,12 +136,6 @@ namespace baseballSimCS1
                 2 => $"Runners on {occupied[0]} and {occupied[1]}",
                 _ => "Bases loaded",
             };
-        }
-
-        /// <summary>A runner is forced when every base behind them is full.</summary>
-        private bool IsForced(int runnerBase)
-        {
-            return runners.Count(r => r.Base < runnerBase) == runnerBase - 1;
         }
 
         private List<Batter> RemoveScored()

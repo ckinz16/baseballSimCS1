@@ -55,6 +55,12 @@ Added in BBCS-22. Before it, runners moved on an out only during a double play.
 | Double play (of chances on the ground) | 44.9 | 42.9 | 41.4 | 43.05 | 22,910 | **43.0** |
 | Force out (of groundouts), 0-1 outs | 57.5 | 56.1 | 52.5 | 55.31 | 11,744 | **55.3** |
 | Force out (of groundouts), 2 outs | 28.9 | 28.6 | 27.2 | 28.24 | 13,452 | **28.2** |
+| Force out is at 3rd, runners on 1st and 2nd, 0-1 outs | 15.3 | 13.6 | 13.7 | 14.23 | 1,434 | **14.2** |
+| Force out is at 3rd, runners on 1st and 2nd, 2 outs | 21.1 | 22.9 | 19.2 | 21.09 | 958 | **21.1** |
+| Force out is at 3rd, bases loaded, 0-1 outs | 9.2 | 4.6 | 1.6 | 5.39 | 594 | **5.4** |
+| Force out is at 3rd, bases loaded, 2 outs | 21.3 | 12.7 | 17.0 | 17.52 | 371 | **17.5** |
+| Force out is at home, bases loaded, 0-1 outs | 35.5 | 39.7 | 45.4 | 39.90 | 594 | **39.9** |
+| Force out is at home, bases loaded, 2 outs | 1.9 | 3.6 | 0.9 | 2.16 | 371 | **2.2** |
 | In the air: 1st to 2nd | 3.7 | 3.6 | 3.4 | 3.56 | 18,805 | **3.6** |
 | In the air: 2nd to 3rd | 27.7 | 26.5 | 27.3 | 27.17 | 12,371 | **27.2** |
 | In the air: 3rd to home | 57.7 | 61.0 | 61.6 | 60.07 | 6,233 | **60.1** |
@@ -70,9 +76,7 @@ next base is open, because the sim rolls only then, and forced runners on ground
 
 The sim simplifies three things:
 
-- A force out is always the runner on 1st, out at 2nd, and every other runner moves up. In MLB the lead runner is
-  sometimes the one forced out; with the bases loaded, 40% of force outs are at home, so the sim scores slightly
-  too often there.
+- On a force out, every other runner moves up a base.
 - A double play in the air always doubles off the runner on 1st, and any other runner stays put.
 - Runners move up one base at most.
 
@@ -145,7 +149,7 @@ The denominators match the sim's, which is why some differ from published figure
   balls in play that were not hits, errors and fielder's choices included, because the sim makes them all outs. Six
   plays with no recorded kind are left out.
 - **Force out**: with a runner on 1st, plays on the ground with exactly one out, made by either the batter or a
-  forced runner. The rate is how many were the runner.
+  forced runner. The rate is how many were the runner. The rest are at 2nd when they aren't at 3rd or home.
 - **Moving up on an out**: the batter made the only out, with fewer than two outs before it. The next base is open
   unless the runner ahead stopped there.
 
@@ -164,7 +168,7 @@ Targets are per team, from the same games. Sim results are from `-- 1 5000 --ave
 
 | Total | MLB 2023 | MLB 2024 | MLB 2025 | **Target** | Sim, old rates | Sim, one set of real rates | Sim, real rates by count | Sim, runners advance on outs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Runs/game | 4.62 | 4.39 | 4.45 | **4.49** | 3.82 | 3.46 | 3.73 | 4.08 |
+| Runs/game | 4.62 | 4.39 | 4.45 | **4.49** | 3.82 | 3.46 | 3.73 | 4.06 |
 | Hits/game | 8.40 | 8.20 | 8.26 | **8.29** | 8.64 | 7.70 | 8.46 | 8.46 |
 | K% | 22.7 | 22.6 | 22.2 | **22.5** | 22.6 | 27.1 | 22.6 | 22.5 |
 | BB% | 8.6 | 8.2 | 8.4 | **8.4** | 8.7 | 9.9 | 8.2 | 8.2 |

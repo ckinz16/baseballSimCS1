@@ -153,13 +153,17 @@
         /// <summary>OutKind is null for a strikeout.</summary>
         private void RecordOut(Batter batter, AtBatResult result, OutKind? outKind)
         {
+            int? forceBase = result == AtBatResult.FORCEOUT
+                ? Probability.GetForceBase(inning.outs, bases.ForcedRunnerCount)
+                : null;
+
             inning.outs += result switch
             {
                 AtBatResult.DOUBLEPLAY => 2,
                 AtBatResult.TRIPLEPLAY => 3,
                 _ => 1,
             };
-            RecordAtBat(batter, result, outKind);
+            RecordAtBat(batter, result, outKind, forceBase);
 
             // Runners move only when the inning goes on: the third out here is always the batter
             // before reaching 1st, a force out or a double play, so no run scores on it.
@@ -172,16 +176,16 @@
                 ScoreRuns(result switch
                 {
                     AtBatResult.DOUBLEPLAY => bases.AdvanceOnDoublePlay(kind),
-                    AtBatResult.FORCEOUT => bases.AdvanceOnForceOut(batter),
+                    AtBatResult.FORCEOUT => bases.AdvanceOnForceOut(batter, forceBase!.Value),
                     _ => bases.AdvanceOnOut(kind),
                 });
             }
         }
 
-        private void RecordAtBat(Batter batter, AtBatResult result, OutKind? outKind = null)
+        private void RecordAtBat(Batter batter, AtBatResult result, OutKind? outKind = null, int? forceBase = null)
         {
             BattingStats.AddAtBat(result);
-            Emit(new AtBatEnded(batter, result, inning.outs, outKind));
+            Emit(new AtBatEnded(batter, result, inning.outs, outKind, forceBase));
         }
 
         /// <summary>Scores every runner who came home on a play, then checks once for a walk-off.</summary>

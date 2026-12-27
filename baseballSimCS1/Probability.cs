@@ -81,6 +81,14 @@
         private const double forceOutPct = 55.3;
         private const double forceOutWithTwoOutsPct = 28.2;
 
+        // Of force outs, how many are at 3rd or home when runners there are forced too. The rest are at 2nd.
+        private const double forceAtThirdPct = 14.2;             // runners on 1st and 2nd
+        private const double forceAtThirdWithTwoOutsPct = 21.1;
+        private const double loadedForceAtThirdPct = 5.4;        // bases loaded
+        private const double loadedForceAtThirdWithTwoOutsPct = 17.5;
+        private const double loadedForceAtHomePct = 39.9;
+        private const double loadedForceAtHomeWithTwoOutsPct = 2.2;
+
         // Chance that a runner moves up a base when the batter makes the only out, if the next base is
         // open. On the ground these are for runners who aren't forced; forced runners always move up.
         private const double firstToSecondInAirPct = 3.6;
@@ -158,6 +166,27 @@
             }
 
             return (AtBatResult.OUT, kind);
+        }
+
+        /// <summary>The base where the runner is out on a force out. One roll, and only if there is a choice.</summary>
+        public static int GetForceBase(int outs, int forcedRunnerCount)
+        {
+            if (forcedRunnerCount < 2)
+            {
+                return 2;
+            }
+
+            bool loaded = forcedRunnerCount == 3;
+            (double third, double home) = (loaded, outs == 2) switch
+            {
+                (false, false) => (forceAtThirdPct, 0),
+                (false, true) => (forceAtThirdWithTwoOutsPct, 0),
+                (true, false) => (loadedForceAtThirdPct, loadedForceAtHomePct),
+                (true, true) => (loadedForceAtThirdWithTwoOutsPct, loadedForceAtHomeWithTwoOutsPct),
+            };
+
+            double roll = Rng.Random.NextDouble() * 100;
+            return roll < home ? Bases.Home : roll < home + third ? 3 : 2;
         }
 
         /// <summary>Whether a runner who isn't forced moves up a base when the batter makes the only out.</summary>

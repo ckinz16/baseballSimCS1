@@ -198,6 +198,10 @@ class Season:
             when = "2 outs" if outs == 2 else "0-1 outs"
             n["force_chance", when] += 1
             n["force", when] += out != ["B"]
+            if out != ["B"] and 2 in bases:
+                loaded = "loaded" if 3 in bases else "1st and 2nd"
+                n["force_base", loaded, when] += 1
+                n["force_base", loaded, when, out[0] + 1] += 1
 
         if out == ["B"] and outs < 2:
             end = {b: moves.get(b, (b, False))[0] for b in bases}
@@ -330,6 +334,9 @@ def rates(n):
             ("Double play / ground chances", ("dp", "ground"), ("dp_chance", "ground")),
             ("Force / groundouts, 0-1 outs", ("force", "0-1 outs"), ("force_chance", "0-1 outs")),
             ("Force / groundouts, 2 outs", ("force", "2 outs"), ("force_chance", "2 outs")),
+            *((f"Force at {name}, {on}, {when}", ("force_base", on, when, base), ("force_base", on, when))
+              for on, base, name in (("1st and 2nd", 3, "3rd"), ("loaded", 3, "3rd"), ("loaded", HOME, "home"))
+              for when in ("0-1 outs", "2 outs")),
             ("Air out, 1st moves up", ("advance", "air", 1), ("advance_open", "air", 1)),
             ("Air out, 2nd moves up", ("advance", "air", 2), ("advance_open", "air", 2)),
             ("Air out, 3rd scores", ("advance", "air", 3), ("advance_open", "air", 3)),
@@ -381,12 +388,12 @@ def main():
     if len(columns) > 1:
         columns.append(("All", sum((n for _, n in columns), Counter())))
 
-    print(f"{'':32}" + "".join(f"{name:>10}" for name, _ in columns) + f"{'Sample':>12}")
+    print(f"{'':36}" + "".join(f"{name:>10}" for name, _ in columns) + f"{'Sample':>12}")
     for rows in zip(*(rates(n) for _, n in columns)):
         if rows[0] is None:
             print()
             continue
-        print(f"{rows[0][0]:32}" + "".join(f"{r[1]:10.3f}" for r in rows) + f"{rows[-1][2]:12,}")
+        print(f"{rows[0][0]:36}" + "".join(f"{r[1]:10.3f}" for r in rows) + f"{rows[-1][2]:12,}")
 
     totals = columns[-1][1]
     print("\nBy count, all seasons (HBP: of taken pitches; Called: of taken pitches that miss the batter;")
