@@ -16,6 +16,12 @@ namespace baseballSimCS1
         public bool RunnerOnFirst => runners.Any(r => r.Base == 1);
 
         /// <summary>
+        /// How many runners have to move when the batter reaches 1st: the unbroken chain from 1st.
+        /// </summary>
+        public int ForcedRunnerCount =>
+            Enumerable.Range(1, 3).TakeWhile(b => runners.Any(r => r.Base == b)).Count();
+
+        /// <summary>
         /// A hit: the batter and every runner move up the same number of bases, and a runner may
         /// try for one more if it isn't blocked by the runner ahead. At most one runner is thrown out
         /// trying, since the defense gets one throw; any runner who scores does so ahead of that out.
@@ -68,12 +74,49 @@ namespace baseballSimCS1
         }
 
         /// <summary>
-        /// A double play that leaves the inning going: the runner on 1st is out at 2nd and the batter
-        /// is out at 1st, while any other runners move up a base.
+        /// The batter makes the only out and the inning goes on. Each runner may move up one base if
+        /// the runner ahead isn't still on it. On the ground, runners who are forced always move up.
         /// </summary>
-        public List<Batter> AdvanceOnDoublePlay()
+        public List<Batter> AdvanceOnOut(OutKind kind)
         {
-            runners = runners.Where(r => r.Base != 1).Select(r => (r.Batter, r.Base + 1)).ToList();
+            List<(Batter Batter, int Base)> moved = new();
+            int forced = kind == OutKind.GROUND ? ForcedRunnerCount : 0;
+
+            // Lead runner first, so each runner knows where the one ahead stopped.
+            int baseAhead = Home + 1;
+            foreach ((Batter runner, int start) in runners.OrderByDescending(r => r.Base))
+            {
+                bool nextBaseIsOpen = start + 1 < baseAhead;
+                bool movesUp = nextBaseIsOpen && (start <= forced || Probability.AdvancesOnOut(kind, start));
+                int end = movesUp ? start + 1 : start;
+                moved.Add((runner, end));
+                baseAhead = end;
+            }
+
+            runners = moved;
+            return RemoveScored();
+        }
+
+        /// <summary>
+        /// A force out that leaves the inning going: the runner heading for forceBase is out, the
+        /// batter is safe at 1st, and any other runners move up a base.
+        /// </summary>
+        public List<Batter> AdvanceOnForceOut(Batter batter, int forceBase)
+        {
+            runners = runners.Where(r => r.Base != forceBase - 1).Select(r => (r.Batter, r.Base + 1)).ToList();
+            List<Batter> scored = RemoveScored();
+            runners.Add((batter, 1));
+            return scored;
+        }
+
+        /// <summary>
+        /// A double play that leaves the inning going: the batter and the runner on 1st are out. Any
+        /// other runners move up a base on the ground, and stay put on a ball in the air.
+        /// </summary>
+        public List<Batter> AdvanceOnDoublePlay(OutKind kind)
+        {
+            int bases = kind == OutKind.GROUND ? 1 : 0;
+            runners = runners.Where(r => r.Base != 1).Select(r => (r.Batter, r.Base + bases)).ToList();
             return RemoveScored();
         }
 

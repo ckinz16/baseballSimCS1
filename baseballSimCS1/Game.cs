@@ -75,6 +75,7 @@
         private bool ApplyPitch(AtBat ab, PitchResult pitch)
         {
             AtBatResult? result = null;
+            OutKind? outKind = null;
             switch (pitch.Type)
             {
                 case PitchType.BALL:
@@ -93,7 +94,7 @@
                     result = AtBatResult.HITBYPITCH;
                     break;
                 case PitchType.OUTINPLAY:
-                    result = Probability.GetInPlayOut(inning.outs, bases.RunnerCount, bases.RunnerOnFirst);
+                    (result, outKind) = Probability.GetInPlayOut(inning.outs, bases.RunnerCount, bases.RunnerOnFirst);
                     break;
                 case PitchType.HIT:
                     result = pitch.HitType!.Value.GetAtBatResult();
@@ -119,7 +120,7 @@
             }
             else
             {
-                RecordOut(ab.batter, result.Value);
+                RecordOut(ab.batter, result.Value, outKind);
             }
             return true;
         }
@@ -149,31 +150,42 @@
             ScoreRuns(bases.AdvanceForced(batter));
         }
 
-        private void RecordOut(Batter batter, AtBatResult result)
+        /// <summary>OutKind is null for a strikeout.</summary>
+        private void RecordOut(Batter batter, AtBatResult result, OutKind? outKind)
         {
+            int? forceBase = result == AtBatResult.FORCEOUT
+                ? Probability.GetForceBase(inning.outs, bases.ForcedRunnerCount)
+                : null;
+
             inning.outs += result switch
             {
                 AtBatResult.DOUBLEPLAY => 2,
                 AtBatResult.TRIPLEPLAY => 3,
                 _ => 1,
             };
-            RecordAtBat(batter, result);
+            RecordAtBat(batter, result, outKind, forceBase);
 
+            // Runners move only when the inning goes on: the third out here is always the batter
+            // before reaching 1st, a force out or a double play, so no run scores on it.
             if (inning.outs == 3)
             {
                 EndHalfInning();
             }
-            else if (result == AtBatResult.DOUBLEPLAY)
+            else if (outKind is OutKind kind)
             {
-                // Only when the inning goes on: no run scores if the double play ends it.
-                ScoreRuns(bases.AdvanceOnDoublePlay());
+                ScoreRuns(result switch
+                {
+                    AtBatResult.DOUBLEPLAY => bases.AdvanceOnDoublePlay(kind),
+                    AtBatResult.FORCEOUT => bases.AdvanceOnForceOut(batter, forceBase!.Value),
+                    _ => bases.AdvanceOnOut(kind),
+                });
             }
         }
 
-        private void RecordAtBat(Batter batter, AtBatResult result)
+        private void RecordAtBat(Batter batter, AtBatResult result, OutKind? outKind = null, int? forceBase = null)
         {
             BattingStats.AddAtBat(result);
-            Emit(new AtBatEnded(batter, result, inning.outs));
+            Emit(new AtBatEnded(batter, result, inning.outs, outKind, forceBase));
         }
 
         /// <summary>Scores every runner who came home on a play, then checks once for a walk-off.</summary>

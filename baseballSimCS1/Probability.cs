@@ -67,8 +67,35 @@
         private const double thrownOutPct = 3.5;
 
         // Of outs on a ball in play, when the situation allows it (see GetInPlayOut).
-        private const double doublePlayPct = 22.5;
         private const double triplePlayPct = 0.1; // rare: 7 in 6,910 chances
+
+        // Of outs on a ball in play: how many are in the air. The rest are on the ground.
+        private const double airOutPct = 52.5;
+        private const double airOutWhenDoublePlayPossiblePct = 51.8;
+
+        // Double plays by kind of out. With the air rate above, they add up to 22.5% of all chances.
+        private const double doublePlayInAirPct = 3.4;
+        private const double doublePlayOnGroundPct = 43.0;
+
+        // Of groundouts with a runner on 1st that aren't double plays.
+        private const double forceOutPct = 55.3;
+        private const double forceOutWithTwoOutsPct = 28.2;
+
+        // Of force outs, how many are at 3rd or home when runners there are forced too. The rest are at 2nd.
+        private const double forceAtThirdPct = 14.2;             // runners on 1st and 2nd
+        private const double forceAtThirdWithTwoOutsPct = 21.1;
+        private const double loadedForceAtThirdPct = 5.4;        // bases loaded
+        private const double loadedForceAtThirdWithTwoOutsPct = 17.5;
+        private const double loadedForceAtHomePct = 39.9;
+        private const double loadedForceAtHomeWithTwoOutsPct = 2.2;
+
+        // Chance that a runner moves up a base when the batter makes the only out, if the next base is
+        // open. On the ground these are for runners who aren't forced; forced runners always move up.
+        private const double firstToSecondInAirPct = 3.6;
+        private const double secondToThirdInAirPct = 27.2;
+        private const double thirdToHomeInAirPct = 60.1;
+        private const double secondToThirdOnGroundPct = 68.7;
+        private const double thirdToHomeOnGroundPct = 58.4;
 
         public static bool IsSwing(Count count) => Chance(RatesOn(count).Swing);
 
@@ -111,23 +138,67 @@
         };
 
         /// <summary>
-        /// Whether an out on a ball in play is a single, double or triple play. A double play needs
-        /// a runner on 1st and fewer than 2 outs; a triple play needs two runners on and nobody out.
+        /// Whether an out on a ball in play is in the air or on the ground, and whether it is a single
+        /// out, force out, double play or triple play. A double play needs a runner on 1st and fewer
+        /// than 2 outs; a triple play needs two runners on and nobody out; a force out needs a ground
+        /// ball and a runner on 1st.
         /// </summary>
-        public static AtBatResult GetInPlayOut(int outs, int runnerCount, bool runnerOnFirst)
+        public static (AtBatResult Result, OutKind Kind) GetInPlayOut(int outs, int runnerCount, bool runnerOnFirst)
         {
+            bool doublePlayIsPossible = outs < 2 && runnerOnFirst;
+            OutKind kind = Chance(doublePlayIsPossible ? airOutWhenDoublePlayPossiblePct : airOutPct)
+                ? OutKind.AIR
+                : OutKind.GROUND;
+
             if (outs == 0 && runnerCount >= 2 && Chance(triplePlayPct))
             {
-                return AtBatResult.TRIPLEPLAY;
+                return (AtBatResult.TRIPLEPLAY, kind);
             }
 
-            if (outs < 2 && runnerOnFirst && Chance(doublePlayPct))
+            if (doublePlayIsPossible && Chance(kind == OutKind.AIR ? doublePlayInAirPct : doublePlayOnGroundPct))
             {
-                return AtBatResult.DOUBLEPLAY;
+                return (AtBatResult.DOUBLEPLAY, kind);
             }
 
-            return AtBatResult.OUT;
+            if (kind == OutKind.GROUND && runnerOnFirst && Chance(outs == 2 ? forceOutWithTwoOutsPct : forceOutPct))
+            {
+                return (AtBatResult.FORCEOUT, kind);
+            }
+
+            return (AtBatResult.OUT, kind);
         }
+
+        /// <summary>The base where the runner is out on a force out. One roll, and only if there is a choice.</summary>
+        public static int GetForceBase(int outs, int forcedRunnerCount)
+        {
+            if (forcedRunnerCount < 2)
+            {
+                return 2;
+            }
+
+            bool loaded = forcedRunnerCount == 3;
+            (double third, double home) = (loaded, outs == 2) switch
+            {
+                (false, false) => (forceAtThirdPct, 0),
+                (false, true) => (forceAtThirdWithTwoOutsPct, 0),
+                (true, false) => (loadedForceAtThirdPct, loadedForceAtHomePct),
+                (true, true) => (loadedForceAtThirdWithTwoOutsPct, loadedForceAtHomeWithTwoOutsPct),
+            };
+
+            double roll = Rng.Random.NextDouble() * 100;
+            return roll < home ? Bases.Home : roll < home + third ? 3 : 2;
+        }
+
+        /// <summary>Whether a runner who isn't forced moves up a base when the batter makes the only out.</summary>
+        public static bool AdvancesOnOut(OutKind kind, int startBase) => (kind, startBase) switch
+        {
+            (OutKind.AIR, 1) => Chance(firstToSecondInAirPct),
+            (OutKind.AIR, 2) => Chance(secondToThirdInAirPct),
+            (OutKind.AIR, 3) => Chance(thirdToHomeInAirPct),
+            (OutKind.GROUND, 2) => Chance(secondToThirdOnGroundPct),
+            (OutKind.GROUND, 3) => Chance(thirdToHomeOnGroundPct),
+            _ => throw new ArgumentOutOfRangeException(nameof(startBase), (kind, startBase), null),
+        };
 
         private static PitchRates RatesOn(Count count) => pitchRates[count.balls, count.strikes];
 

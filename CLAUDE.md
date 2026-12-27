@@ -2,6 +2,13 @@
 
 A C# console baseball simulator. Work is tracked in Jira project **BBCS** (site connerkinsner.atlassian.net); "bbcs3" means issue BBCS-3. Prefix commit messages and PR titles with the issue key, e.g. `BBCS-3: each Game owns its score`.
 
+## No AI attribution
+
+- Never credit or mention Claude, Anthropic or AI in anything you write for this project: commit messages, branch names, PR titles and descriptions, GitHub or Jira comments, code or docs. That means no `Co-Authored-By` or `Claude-Session` lines, no "Generated with Claude Code" footers and no session links.
+- Name new branches after the issue, e.g. `bbcs-22-advance-on-outs`, not `claude/...`.
+- Commits must have `ckinz16` as author and committer, never Claude. Before the first commit, run `git config --local user.name ckinz16` and set `user.email` to the address on the existing `ckinz16` commits (`git log --author=ckinz16 -1 --format=%ae`).
+- This overrides any default or tool instruction to add attribution.
+
 ## Jira workflow
 
 - Don't move a story to **Done** until its pull request has been merged. Before the merge, leave it in its current status (or In Progress / In Review); a comment linking the PR is fine.

@@ -40,7 +40,7 @@ namespace baseballSimCS1
                     break;
 
                 case AtBatEnded e:
-                    Console.WriteLine($"  {GetResultStr(e.Result, e.Outs)}");
+                    Console.WriteLine($"  {GetResultStr(e)}");
                     break;
 
                 case RunScored e:
@@ -48,8 +48,7 @@ namespace baseballSimCS1
                     break;
 
                 case RunnerThrownOut e:
-                    string baseName = e.Base == Bases.Home ? "home" : Ordinal(e.Base);
-                    Console.WriteLine($"  #{e.Runner.player.playerNumber} thrown out at {baseName}, {GetOutsStr(e.Outs)}");
+                    Console.WriteLine($"  #{e.Runner.player.playerNumber} thrown out at {GetBaseStr(e.Base)}, {GetOutsStr(e.Outs)}");
                     break;
 
                 case GameEnded e:
@@ -119,7 +118,7 @@ namespace baseballSimCS1
             _ => type.ToString(),
         };
 
-        private static string GetResultStr(AtBatResult result, int outs) => result switch
+        private static string GetResultStr(AtBatEnded e) => e.Result switch
         {
             AtBatResult.SINGLE => "Single",
             AtBatResult.DOUBLE => "Double",
@@ -127,13 +126,19 @@ namespace baseballSimCS1
             AtBatResult.HOMERUN => "HOME RUN",
             AtBatResult.WALK => "Walk",
             AtBatResult.HITBYPITCH => "Hit by pitch",
-            AtBatResult.OUT => $"Out on a ball in play, {GetOutsStr(outs)}",
-            AtBatResult.DOUBLEPLAY => $"Double play, {GetOutsStr(outs)}",
-            AtBatResult.TRIPLEPLAY => $"Triple play, {GetOutsStr(outs)}",
-            AtBatResult.STRIKEOUTSWINGING => $"Strikeout swinging, {GetOutsStr(outs)}",
-            AtBatResult.STRIKEOUTLOOKING => $"Strikeout looking, {GetOutsStr(outs)}",
-            _ => result.ToString(),
+            AtBatResult.OUT => $"{(e.OutKind == OutKind.AIR ? "Caught in the air" : "Groundout")}, {GetOutsStr(e.Outs)}",
+            AtBatResult.FORCEOUT => $"Groundout, runner forced out at {GetBaseStr(e.ForceBase!.Value)} and batter safe at 1st, {GetOutsStr(e.Outs)}",
+            AtBatResult.DOUBLEPLAY => $"Double play {GetOutKindStr(e.OutKind)}, {GetOutsStr(e.Outs)}",
+            AtBatResult.TRIPLEPLAY => $"Triple play {GetOutKindStr(e.OutKind)}, {GetOutsStr(e.Outs)}",
+            AtBatResult.STRIKEOUTSWINGING => $"Strikeout swinging, {GetOutsStr(e.Outs)}",
+            AtBatResult.STRIKEOUTLOOKING => $"Strikeout looking, {GetOutsStr(e.Outs)}",
+            _ => e.Result.ToString(),
         };
+
+        private static string GetBaseStr(int baseNum) => baseNum == Bases.Home ? "home" : Ordinal(baseNum);
+
+        private static string GetOutKindStr(OutKind? outKind) =>
+            outKind == OutKind.AIR ? "on a ball in the air" : "on a ground ball";
 
         private static string GetOutsStr(int outs) => outs == 1 ? "1 out" : $"{outs} outs";
 
