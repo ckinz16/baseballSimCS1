@@ -62,14 +62,25 @@
         {
             Lineup batting = topInning ? awayTeam : homeTeam;
             Lineup fielding = topInning ? homeTeam : awayTeam;
-            AtBat ab = new(batting.NextBatter(), fielding.pitcher);
+            AtBat ab = new(batting.BatterDueUp, fielding.pitcher);
             Emit(new AtBatStarted(ab.batter, ab.pitcher, bases.GetDescription(), inning.outs));
 
             bool atBatOver = false;
             while (!atBatOver)
             {
+                if (bases.TrySteal() is StealAttempt steal)
+                {
+                    RecordSteal(steal);
+                    if (inning.outs == 3)
+                    {
+                        // Not a finished at-bat: the same batter leads off the team's next inning.
+                        EndHalfInning();
+                        return;
+                    }
+                }
                 atBatOver = ApplyPitch(ab, ab.Pitch());
             }
+            batting.MoveToNextBatter();
         }
 
         /// <summary>The one place a pitch changes the game. Returns true if it ended the at-bat.</summary>
@@ -196,6 +207,15 @@
                     _ => bases.AdvanceOnOut(kind),
                 });
             }
+        }
+
+        private void RecordSteal(StealAttempt steal)
+        {
+            if (!steal.Safe)
+            {
+                inning.outs++;
+            }
+            Emit(new StealAttempted(steal.Runner, steal.Base, steal.Safe, inning.outs));
         }
 
         private void RecordAtBat(Batter batter, AtBatResult result, OutKind? outKind = null, int? forceBase = null)

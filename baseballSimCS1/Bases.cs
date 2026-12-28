@@ -147,6 +147,38 @@ namespace baseballSimCS1
             return RemoveScored();
         }
 
+        /// <summary>
+        /// A runner on 1st or 2nd may try to steal the next base if it is open. Returns null if nobody
+        /// tries. A runner who is caught leaves the bases. With runners on 1st and 3rd, only 1st can go.
+        /// </summary>
+        public StealAttempt? TrySteal()
+        {
+            // At most one runner qualifies: 1st needs 2nd to be empty.
+            int index = runners.FindIndex(r => r.Base < 3 && !runners.Any(ahead => ahead.Base == r.Base + 1));
+            if (index < 0)
+            {
+                return null;
+            }
+
+            (Batter runner, int start) = runners[index];
+            int target = start + 1;
+            if (!Probability.TriesToSteal(target))
+            {
+                return null;
+            }
+
+            bool safe = Probability.IsStealSafe(target);
+            if (safe)
+            {
+                runners[index] = (runner, target);
+            }
+            else
+            {
+                runners.RemoveAt(index);
+            }
+            return new StealAttempt(runner, target, safe);
+        }
+
         public void Clear()
         {
             runners.Clear();
@@ -175,4 +207,7 @@ namespace baseballSimCS1
 
     /// <summary>What happened to the runners on a hit. ThrownOut has the base the runner was trying for.</summary>
     internal record HitAdvance(List<Batter> Scored, (Batter Runner, int Base)? ThrownOut);
+
+    /// <summary>Base is the one the runner tried to steal.</summary>
+    internal record StealAttempt(Batter Runner, int Base, bool Safe);
 }

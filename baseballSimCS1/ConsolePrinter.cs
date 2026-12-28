@@ -51,6 +51,11 @@ namespace baseballSimCS1
                     Console.WriteLine($"  #{e.Runner.player.playerNumber} thrown out at {GetBaseStr(e.Base)}, {GetOutsStr(e.Outs)}");
                     break;
 
+                case StealAttempted e:
+                    Console.WriteLine($"  #{e.Runner.player.playerNumber} "
+                        + (e.Safe ? $"steals {GetBaseStr(e.Base)}" : $"caught stealing {GetBaseStr(e.Base)}, {GetOutsStr(e.Outs)}"));
+                    break;
+
                 case GameEnded e:
                     int away = e.BoxScore.Away.Runs;
                     int home = e.BoxScore.Home.Runs;
