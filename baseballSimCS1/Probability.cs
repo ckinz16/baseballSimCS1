@@ -53,6 +53,16 @@
         private const double stealSecondSafePct = 78.5;
         private const double stealThirdSafePct = 82.0;
 
+        // With runners on: chance that a pitch the batter doesn't hit gets away, as a wild pitch or a
+        // passed ball. Balls get away far more often than strikes. The catcher blocks more of them
+        // with a runner on 3rd, and the pitcher risks fewer.
+        private const double ballGetsAwayPct = 1.51;
+        private const double ballGetsAwayWithRunnerOnThirdPct = 1.21;
+        private const double strikeGetsAwayPct = 0.12;
+
+        // With runners on: chance of a balk on each pitch.
+        private const double balkPct = 0.064;
+
         // Of fair balls, home runs included. The same on every count, as are the hit types: they do
         // change with the count, but using that wouldn't move the totals (docs/probability-sources.md).
         private const double hitPct = 32.4;
@@ -132,6 +142,17 @@
             3 => Chance(stealThirdSafePct),
             _ => throw new ArgumentOutOfRangeException(nameof(targetBase), targetBase, null),
         };
+
+        /// <summary>Rolled with runners on, for a ball or a strike the batter didn't hit.</summary>
+        public static bool PitchGetsAway(PitchType type, bool runnerOnThird) => type switch
+        {
+            PitchType.BALL => Chance(runnerOnThird ? ballGetsAwayWithRunnerOnThirdPct : ballGetsAwayPct),
+            PitchType.CALLEDSTRIKE or PitchType.SWINGINGSTRIKE => Chance(strikeGetsAwayPct),
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
+        };
+
+        /// <summary>Rolled before each pitch with runners on.</summary>
+        public static bool IsBalk() => Chance(balkPct);
 
         public static bool IsHit() => Chance(hitPct);
 

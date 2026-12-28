@@ -56,6 +56,11 @@ namespace baseballSimCS1
                         + (e.Safe ? $"steals {GetBaseStr(e.Base)}" : $"caught stealing {GetBaseStr(e.Base)}, {GetOutsStr(e.Outs)}"));
                     break;
 
+                case RunnersMovedUp e:
+                    // e.g. "Pitch gets away, runners move up: Runners on 2nd and 3rd"
+                    Console.WriteLine($"  {(e.OnBalk ? "Balk" : "Pitch gets away")}, runners move up: {e.BasesDescription}");
+                    break;
+
                 case GameEnded e:
                     int away = e.BoxScore.Away.Runs;
                     int home = e.BoxScore.Home.Runs;

@@ -201,6 +201,39 @@ class Season:
                 # A runner who is safe on an error made the base, though it is scored as caught stealing.
                 n["steal", base] += stolen or not moves[base - 1][1]
 
+    def count_loose_pitches(self, new_pitches, event, kind, bases, outs, moves):
+        """Mirrors Probability.PitchGetsAway and IsBalk: chances per pitch for everyone on base to move up."""
+        n = self.n
+        if not bases:
+            return
+        pitches = [p for p in new_pitches if p in IN_PLAY + FOUL + MISS + CALLED + BALL + HIT_BATTER]
+        n["balk_chance"] += len(pitches)
+        balk = event.startswith("BK")
+        n["balk"] += balk
+
+        def situation(pitch):
+            return "strike" if pitch in MISS + CALLED else "ball, 3rd" if 3 in bases else "ball, no 3rd"
+
+        # The sim doesn't roll on a strikeout that ends the inning.
+        ends_inning = kind == "K" and outs == 2
+        last = pitches[-1] if pitches else "B"
+        for pitch in pitches[:-1] if ends_inning else pitches:
+            if pitch in MISS + CALLED + BALL:
+                n["loose_chance", situation(pitch)] += 1
+        # Only plays scored as a wild pitch or passed ball, alone or with a walk or strikeout.
+        got_away = re.match(r"(?:(?:K\d*|W)\+)?(WP|PB)", event)
+        if got_away and not ends_inning:
+            n["loose", situation(last)] += 1
+            n["loose_type", got_away[1]] += 1
+            n["loose_odd_pitch"] += last not in MISS + CALLED + BALL
+        if (got_away and not ends_inning) or balk:
+            play = "balk" if balk else "loose"
+            for base in bases:
+                n[play + "_runner"] += 1
+                n[play + "_runner_up"] += base in moves and moves[base][0] > base and not moves[base][1]
+                n[play + "_runner_two"] += base in moves and moves[base][0] > base + 1 and not moves[base][1]
+            n[play + "_runs"] += sum(base == HOME and not out for base, out in moves.values())
+
     def count_in_play_out(self, kind, bases, outs, moves):
         """Mirrors Probability.GetInPlayOut and Bases.AdvanceOnOut for a ball in play that wasn't a hit or an error."""
         n = self.n
@@ -279,6 +312,7 @@ class Season:
 
                 n["bad_sequences"] += not f[5].startswith(steal_seen)
                 self.count_steals(f[5][len(steal_seen):], f[6], bases, moves)
+                self.count_loose_pitches(f[5][len(steal_seen):], f[6], kind, bases, outs, moves)
                 steal_seen = f[5] if kind == "RUN" else ""
 
                 if kind == "RUN":
@@ -374,6 +408,13 @@ def rates(n):
             ("Steal of 3rd tries / pitches", ("steal_try", 3), ("steal_chance", 3)),
             ("Steal of 2nd, safe / tries", ("steal", 2), ("steal_try", 2)),
             ("Steal of 3rd, safe / tries", ("steal", 3), ("steal_try", 3)),
+            ("Gets away / balls, 3rd empty", ("loose", "ball, no 3rd"), ("loose_chance", "ball, no 3rd")),
+            ("Gets away / balls, runner on 3rd", ("loose", "ball, 3rd"), ("loose_chance", "ball, 3rd")),
+            ("Gets away / unhit strikes", ("loose", "strike"), ("loose_chance", "strike")),
+            ("Gets away, runner moves up", "loose_runner_up", "loose_runner"),
+            ("Gets away, runner moves up two", "loose_runner_two", "loose_runner"),
+            ("Balk / pitches, runner on", "balk", "balk_chance"),
+            ("Balk, runner moves up", "balk_runner_up", "balk_runner"),
             ("In the air, DP possible", ("dp_possible", "air"), ("dp_possible", "kind")),
             ("In the air, otherwise", ("dp_impossible", "air"), ("dp_impossible", "kind")),
             ("Double play / air chances", ("dp", "air"), ("dp_chance", "air")),
@@ -406,6 +447,11 @@ def rates(n):
         ("Steals of 2nd/game, as in sim", n["steal", 2] / team_games, team_games),
         ("Steals of 3rd/game, as in sim", n["steal", 3] / team_games, team_games),
         ("Caught/game, as in sim", sum(n["steal_try", b] - n["steal", b] for b in (2, 3)) / team_games, team_games),
+        ("Wild pitches/game, as in sim", n["loose_type", "WP"] / team_games, team_games),
+        ("Passed balls/game, as in sim", n["loose_type", "PB"] / team_games, team_games),
+        ("Balks/game", n["balk"] / team_games, team_games),
+        ("Runs/game on WP and PB", n["loose_runs"] / team_games, team_games),
+        ("Runs/game on balks", n["balk_runs"] / team_games, team_games),
         ("Runs/game on hits", n["runs_on_hit"] / team_games, team_games),
         ("Runs/game on walks and HBP", n["runs_on_free"] / team_games, team_games),
         ("Runs/game on outs and errors", n["runs_on_other"] / team_games, team_games),
@@ -460,11 +506,12 @@ def main():
 
     print("\nTotals and checks (bad_halves: ended without exactly 3 outs; bad_moves: runner not on base;")
     print("bad_counts: at-bats whose last pitch isn't on the count Retrosheet gives; bad_sequences: plays whose")
-    print("pitches don't start with the ones already listed for that at-bat)")
+    print("pitches don't start with the ones already listed for that at-bat; loose_odd_pitch: wild pitches and passed")
+    print("balls whose last pitch isn't a ball or an unhit strike)")
     for key in ("games", "pa", "runs", "S", "D", "T", "H", "K", "W", "IW", "HP", "E", "tp", "dp",
                 "1to3_out", "2toH_out", "1toH_out", "1to3_try", "2toH_try", "1toH_try", "batter_out_on_hit",
                 "automatic", "unknown", "no_pitch_data", "no_out_kind", "halves", "bad_halves", "bad_moves",
-                "count_checked", "bad_counts", "bad_sequences"):
+                "count_checked", "bad_counts", "bad_sequences", "loose_odd_pitch"):
         print(f"{key:32}" + "".join(f"{n[key]:10,}" for _, n in columns))
 
 

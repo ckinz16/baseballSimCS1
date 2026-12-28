@@ -14,6 +14,7 @@ namespace baseballSimCS1
 
         public int RunnerCount => runners.Count;
         public bool RunnerOnFirst => runners.Any(r => r.Base == 1);
+        public bool RunnerOnThird => runners.Any(r => r.Base == 3);
 
         /// <summary>
         /// How many runners have to move when the batter reaches 1st: the unbroken chain from 1st.
@@ -70,6 +71,14 @@ namespace baseballSimCS1
             {
                 runners[i] = (runners[i].Batter, i + 1);
             }
+            return RemoveScored();
+        }
+
+        /// <summary>A pitch that gets away or a balk: every runner moves up one base.</summary>
+        public List<Batter> AdvanceAll()
+        {
+            // Lead runner first, so runs are reported in the order they score.
+            runners = runners.OrderByDescending(r => r.Base).Select(r => (r.Batter, r.Base + 1)).ToList();
             return RemoveScored();
         }
 
