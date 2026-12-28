@@ -26,6 +26,10 @@ namespace baseballSimCS1
                     Console.WriteLine($"--- {GetCurrentInningStr(e.InningNum, e.TopInning)} | {GetScoreStr(e.AwayScore, e.HomeScore)} ---");
                     break;
 
+                case AutomaticRunnerPlaced e:
+                    Console.WriteLine($"#{e.Runner.player.playerNumber} starts the inning on 2nd");
+                    break;
+
                 case AtBatStarted e:
                     // e.g. "#4 SS vs. P #17 | Runner on 1st, 1 out"
                     Console.WriteLine($"{GetPlayerStr(e.Batter.player)} vs. P #{e.Pitcher.player.playerNumber} | {e.BasesDescription}, {GetOutsStr(e.Outs)}");

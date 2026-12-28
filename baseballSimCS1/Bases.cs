@@ -188,6 +188,12 @@ namespace baseballSimCS1
             return new StealAttempt(runner, target, safe);
         }
 
+        /// <summary>Puts the automatic runner on 2nd. The bases must be empty.</summary>
+        public void PlaceOnSecond(Batter runner)
+        {
+            runners.Add((runner, 2));
+        }
+
         public void Clear()
         {
             runners.Clear();

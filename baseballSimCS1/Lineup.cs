@@ -23,6 +23,9 @@ namespace baseballSimCS1
 
         public Batter BatterDueUp => batters[currentBatter - 1];
 
+        /// <summary>The player one spot ahead in the order; the 9th batter if the 1st is due up.</summary>
+        public Batter BatterBeforeDueUp => batters[(currentBatter + 7) % 9];
+
         /// <summary>Moves the order along, once the batter due up has finished an at-bat.</summary>
         public void MoveToNextBatter()
         {

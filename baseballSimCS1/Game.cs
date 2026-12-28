@@ -6,6 +6,8 @@
     /// </summary>
     internal class Game
     {
+        private const int RegulationInnings = 9;
+
         private readonly Action<GameEvent>? onEvent;
         private readonly int seed;
         private readonly BoxScore boxScore = new();
@@ -320,20 +322,35 @@
             StartHalfInning();
         }
 
-        /// <summary>Clears the outs and bases for the current half-inning.</summary>
+        /// <summary>
+        /// Clears the outs and bases for the current half-inning. Extra innings start with a runner on 2nd.
+        /// </summary>
         private void StartHalfInning()
         {
             inning = new();
             bases.Clear();
             BattingStats.StartInning();
             Emit(new HalfInningStarted(inningNum, topInning, AwayScore, HomeScore));
+
+            if (inningNum > RegulationInnings)
+            {
+                PlaceAutomaticRunner();
+            }
+        }
+
+        /// <summary>The automatic runner is the player just before the half-inning's first batter in the order.</summary>
+        private void PlaceAutomaticRunner()
+        {
+            Batter runner = (topInning ? awayTeam : homeTeam).BatterBeforeDueUp;
+            bases.PlaceOnSecond(runner);
+            Emit(new AutomaticRunnerPlaced(runner));
         }
 
         private bool GameIsOver()
         {
             return
 
-                inningNum >= 9 &&
+                inningNum >= RegulationInnings &&
 
                 // Home Team wins
                 (
@@ -343,7 +360,7 @@
                 ||
                 // Away Team wins
                 (
-                    inningNum >= 9 && !topInning && inning.outs == 3 && AwayScore > HomeScore
+                    inningNum >= RegulationInnings && !topInning && inning.outs == 3 && AwayScore > HomeScore
                 );
         }
 
