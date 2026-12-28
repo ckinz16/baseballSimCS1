@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace baseballSimCS1
+﻿namespace baseballSimCS1
 {
     internal class Roster
     {
@@ -13,7 +7,6 @@ namespace baseballSimCS1
         public bool awayTeam;
         public List<Player> players;
         private readonly List<int> takenPlayerNumbers;
-        readonly Random random;
 
         public Roster(string teamName, bool homeTeam)
         {
@@ -21,7 +14,6 @@ namespace baseballSimCS1
             this.homeTeam = homeTeam;
             awayTeam = !homeTeam;
             takenPlayerNumbers = new();
-            random = Rng.Random;
             players = CreatePlayers();
         }
 
@@ -35,25 +27,23 @@ namespace baseballSimCS1
             return players;
         }
 
+        /// <summary>A random number from 0 to 100 that nobody on this team has yet.</summary>
         public int GetPlayerNumber()
         {
-            int possibleNumber = random.Next(0, 101);
-            if (takenPlayerNumbers.Contains(possibleNumber))
+            int number;
+            do
             {
-                return GetPlayerNumber();
+                number = Rng.Random.Next(0, 101);
             }
-            else
-            {
-                takenPlayerNumbers.Add(possibleNumber);
-                return possibleNumber;
-            }
+            while (takenPlayerNumbers.Contains(number));
+
+            takenPlayerNumbers.Add(number);
+            return number;
         }
 
         public List<Player> GetStarters()
         {
             return players.Take(10).ToList();
         }
-
-
     }
 }
