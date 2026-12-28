@@ -10,6 +10,9 @@ namespace baseballSimCS1
 
     internal record HalfInningStarted(int InningNum, bool TopInning, int AwayScore, int HomeScore) : GameEvent;
 
+    /// <summary>An extra half-inning started with Runner on 2nd.</summary>
+    internal record AutomaticRunnerPlaced(Batter Runner) : GameEvent;
+
     internal record AtBatStarted(Batter Batter, Pitcher Pitcher, string BasesDescription, int Outs) : GameEvent;
 
     /// <summary>Balls and Strikes include this pitch, so they reach 4 or 3 on a walk or strikeout.</summary>
