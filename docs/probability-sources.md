@@ -119,20 +119,51 @@ Results per team per game, counting only the steals the sim has (sim: 20,000 gam
 
 | | MLB | Sim |
 | --- | ---: | ---: |
-| Steals of 2nd | 0.60 | 0.67 |
+| Steals of 2nd | 0.60 | 0.66 |
 | Steals of 3rd | 0.10 | 0.09 |
 | Caught stealing | 0.18 | 0.20 |
 
 MLB's full totals are 0.72 and 0.19, with steals of home and the second runner of a double steal included.
 
-Steals of 2nd are high because the sim has more chances, not a higher rate: 34.9 pitches per team per game with a
-runner on 1st and 2nd open, against MLB's 31.7. Part of that is the sim's longer games. The rest is probably that
-runners on 1st have fewer ways to leave it, with no wild pitches, passed balls, balks or pickoffs in the sim.
+Steals of 2nd are high because the sim has more chances, not a higher rate: 34.3 pitches per team per game with a
+runner on 1st and 2nd open, against MLB's 31.7. It was 34.9 before BBCS-25 added wild pitches, passed balls and balks.
+Part of the rest is the sim's longer games, and part is probably that the sim has no pickoffs.
 
 The sim simplifies two things:
 
 - The chance is the same whatever the count, outs and score.
 - A runner who steals a base stops there, and an error on the throw never gives them another.
+
+## Wild pitches, passed balls and balks
+
+Added in BBCS-25. With runners on, a pitch the batter doesn't hit may get away, and before each pitch there may be a
+balk. Either way every runner moves up one base.
+
+| Rate | 2023 | 2024 | 2025 | All | Sample | Sim |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gets away (of balls), 3rd empty | 1.59 | 1.50 | 1.46 | 1.51 | 255,328 | **1.51** |
+| Gets away (of balls), runner on 3rd | 1.22 | 1.21 | 1.18 | 1.21 | 71,674 | **1.21** |
+| Gets away (of called and swinging strikes) | 0.12 | 0.12 | 0.11 | 0.12 | 230,605 | **0.12** |
+| Runner moves up when it gets away | 96.6 | 96.0 | 96.4 | 96.33 | 6,730 | **always** |
+| Balk (of pitches) | 0.067 | 0.065 | 0.060 | 0.064 | 915,453 | **0.064** |
+| Runner moves up on a balk | 100 | 100 | 100 | 100 | 765 | **always** |
+
+Wild pitches and passed balls share these rates, because they do the same thing in the sim. Balls and strikes don't:
+a ball is about 13 times as likely to get away.
+
+Results per team per game, counting only the plays the sim has (sim: 20,000 games from seed 1):
+
+| | MLB | Sim |
+| --- | ---: | ---: |
+| Wild pitches and passed balls | 0.34 | 0.35 |
+| Runs scoring on them | 0.054 | 0.064 |
+| Balks | 0.040 | 0.040 |
+| Runs scoring on balks | 0.007 | 0.009 |
+
+The sim simplifies two things:
+
+- Runners always move up exactly one base. In MLB 3.7% stay put or are thrown out, and 1.3% take two bases.
+- The batter never reaches 1st on a third strike that gets away. Nothing is rolled on a strikeout that ends the inning.
 
 ## Pitch rates by count
 
@@ -210,6 +241,11 @@ The denominators match the sim's, which is why some differ from published figure
   heading for the next base, which are scored as caught stealing; other pickoffs don't count. In a double steal only
   the lead runner counts, since the other's next base wasn't open.
 - **Safe on a steal** includes the few runners who were safe on an error, though they are scored as caught stealing.
+- **Gets away**: plays scored as a wild pitch or passed ball, alone or along with a walk or strikeout, out of balls,
+  called strikes and swinging strikes with a runner on. The last pitch before the play decides whether it was a ball or
+  a strike. Third strikes with two outs are left out of both sides, because the sim doesn't roll on them, and so are the
+  few wild pitches scored as part of a steal.
+- **Balk** is per pitch with a runner on, because the sim rolls before each one.
 - **Force out**: with a runner on 1st, plays on the ground with exactly one out, made by either the batter or a
   forced runner. The rate is how many were the runner. The rest are at 2nd when they aren't at 3rd or home.
 - **Moving up on an out**: the batter made the only out, with fewer than two outs before it. The next base is open
@@ -228,13 +264,13 @@ The denominators match the sim's, which is why some differ from published figure
 
 Targets are per team, from the same games. Sim results are from `-- 1 5000 --averages`.
 
-| Total | MLB 2023 | MLB 2024 | MLB 2025 | **Target** | Sim, old rates | Sim, one set of real rates | Sim, real rates by count | Sim, runners advance on outs | Sim, errors | Sim, steals |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Runs/game | 4.62 | 4.39 | 4.45 | **4.49** | 3.82 | 3.46 | 3.73 | 4.06 | 4.23 | 4.25 |
-| Hits/game | 8.40 | 8.20 | 8.26 | **8.29** | 8.64 | 7.70 | 8.46 | 8.46 | 8.55 | 8.47 |
-| K% | 22.7 | 22.6 | 22.2 | **22.5** | 22.6 | 27.1 | 22.6 | 22.5 | 22.6 | 22.5 |
-| BB% | 8.6 | 8.2 | 8.4 | **8.4** | 8.7 | 9.9 | 8.2 | 8.2 | 8.1 | 8.1 |
-| HBP% | 1.15 | 1.11 | 1.05 | **1.1** | 1.1 | 1.0 | 1.1 | 1.1 | 1.1 | 1.1 |
+| Total | MLB 2023 | MLB 2024 | MLB 2025 | **Target** | Sim, old rates | Sim, one set of real rates | Sim, real rates by count | Sim, runners advance on outs | Sim, errors | Sim, steals | Sim, wild pitches and balks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Runs/game | 4.62 | 4.39 | 4.45 | **4.49** | 3.82 | 3.46 | 3.73 | 4.06 | 4.23 | 4.25 | 4.37 |
+| Hits/game | 8.40 | 8.20 | 8.26 | **8.29** | 8.64 | 7.70 | 8.46 | 8.46 | 8.55 | 8.47 | 8.45 |
+| K% | 22.7 | 22.6 | 22.2 | **22.5** | 22.6 | 27.1 | 22.6 | 22.5 | 22.6 | 22.5 | 22.6 |
+| BB% | 8.6 | 8.2 | 8.4 | **8.4** | 8.7 | 9.9 | 8.2 | 8.2 | 8.1 | 8.1 | 8.2 |
+| HBP% | 1.15 | 1.11 | 1.05 | **1.1** | 1.1 | 1.0 | 1.1 | 1.1 | 1.1 | 1.1 | 1.1 |
 
 **Strikeouts and walks** match. BB% includes intentional walks, which the sim doesn't have; without them the target
 is 8.1, and the sim gives 8.1 over 100,000 games. With one set of rates for every count (BBCS-20) strikeouts and
@@ -247,8 +283,11 @@ average against MLB's 1.4, and 10.4% of games are tied after nine against 8.6%.
 
 **Runs** are low because the sim leaves out ways to score. Of MLB's 4.49 runs a game, about 0.53 score on outs,
 errors and fielder's choices, and 0.07 between at-bats (steals, wild pitches and so on). The sim now scores 0.41 on
-outs (BBCS-22) and 0.03 on errors (BBCS-23), but has no wild pitches. Errors add 0.15 runs a game in all
+outs (BBCS-22), 0.03 on errors (BBCS-23) and 0.07 on wild pitches, passed balls and balks (BBCS-25). Errors add 0.15 runs a game in all
 (4.06 to 4.21 over 100,000 games), mostly from the extra baserunner and the lost out.
 
 Steals (BBCS-24) leave runs unchanged at 4.21 over 100,000 games: the extra bases and the outs from being caught
 roughly cancel out. Hits drop from 8.51 to 8.45, because an out on the bases ends some innings sooner.
+
+Wild pitches, passed balls and balks (BBCS-25) add 0.11 runs a game over 100,000 games, from 4.21 to 4.32. About 0.07
+score directly, and the rest comes from runners being in better positions. Hits stay at 8.45.

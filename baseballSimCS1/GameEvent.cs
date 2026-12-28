@@ -29,5 +29,11 @@ namespace baseballSimCS1
     /// <summary>A runner tried to steal Base. Outs includes this one if they were caught.</summary>
     internal record StealAttempted(Batter Runner, int Base, bool Safe, int Outs) : GameEvent;
 
+    /// <summary>
+    /// Every runner moved up a base, on a balk or a pitch that got away (a wild pitch or passed ball).
+    /// BasesDescription is from after the move, and includes the batter if the pitch was ball four.
+    /// </summary>
+    internal record RunnersMovedUp(bool OnBalk, string BasesDescription) : GameEvent;
+
     internal record GameEnded(int Seed, BoxScore BoxScore) : GameEvent;
 }

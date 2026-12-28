@@ -78,12 +78,20 @@
                         return;
                     }
                 }
+                if (bases.RunnerCount > 0 && Probability.IsBalk())
+                {
+                    MoveRunnersUp(onBalk: true);
+                    if (gameIsOver)
+                    {
+                        return;
+                    }
+                }
                 atBatOver = ApplyPitch(ab, ab.Pitch());
             }
             batting.MoveToNextBatter();
         }
 
-        /// <summary>The one place a pitch changes the game. Returns true if it ended the at-bat.</summary>
+        /// <summary>The one place a pitch changes the game. Returns true if it ended the at-bat or the game.</summary>
         private bool ApplyPitch(AtBat ab, PitchResult pitch)
         {
             AtBatResult? result = null;
@@ -120,9 +128,15 @@
 
             Emit(new PitchThrown(pitch.Type, ab.count.balls, ab.count.strikes, result != null));
 
+            bool gotAway = PitchGetsAway(pitch.Type, result);
+
             if (result == null)
             {
-                return false;
+                if (gotAway)
+                {
+                    MoveRunnersUp(onBalk: false);
+                }
+                return gameIsOver;
             }
 
             if (pitch.HitType is HitType hitType)
@@ -131,7 +145,7 @@
             }
             else if (result is AtBatResult.WALK or AtBatResult.HITBYPITCH)
             {
-                RecordFreeBase(ab.batter, result.Value);
+                RecordFreeBase(ab.batter, result.Value, gotAway);
             }
             else if (result == AtBatResult.REACHEDONERROR)
             {
@@ -139,9 +153,29 @@
             }
             else
             {
-                RecordOut(ab.batter, result.Value, outKind);
+                RecordOut(ab.batter, result.Value, outKind, gotAway);
             }
             return true;
+        }
+
+        /// <summary>
+        /// Only a ball or an unhit strike can get away, and it only matters with runners on. On a
+        /// strikeout that ends the inning nobody can move up.
+        /// </summary>
+        private bool PitchGetsAway(PitchType type, AtBatResult? result)
+        {
+            bool isUnhit = type is PitchType.BALL or PitchType.CALLEDSTRIKE or PitchType.SWINGINGSTRIKE;
+            bool isThirdOut = inning.outs == 2
+                && result is AtBatResult.STRIKEOUTLOOKING or AtBatResult.STRIKEOUTSWINGING;
+            return isUnhit && !isThirdOut && bases.RunnerCount > 0
+                && Probability.PitchGetsAway(type, bases.RunnerOnThird);
+        }
+
+        private void MoveRunnersUp(bool onBalk)
+        {
+            List<Batter> scored = bases.AdvanceAll();
+            Emit(new RunnersMovedUp(onBalk, bases.GetDescription()));
+            ScoreRuns(scored);
         }
 
         private void RecordHit(Batter batter, HitType type)
@@ -162,11 +196,24 @@
             }
         }
 
-        /// <summary>A walk or hit by pitch: the batter is awarded 1st.</summary>
-        private void RecordFreeBase(Batter batter, AtBatResult result)
+        /// <summary>
+        /// A walk or hit by pitch: the batter is awarded 1st. If ball four got away, every runner
+        /// moves up a base, not only the forced ones.
+        /// </summary>
+        private void RecordFreeBase(Batter batter, AtBatResult result, bool gotAway)
         {
             RecordAtBat(batter, result);
-            ScoreRuns(bases.AdvanceForced(batter));
+            if (!gotAway)
+            {
+                ScoreRuns(bases.AdvanceForced(batter));
+                return;
+            }
+
+            // 1st is empty once the runners have moved, so the batter forces nobody.
+            List<Batter> scored = bases.AdvanceAll();
+            bases.AdvanceForced(batter);
+            Emit(new RunnersMovedUp(OnBalk: false, bases.GetDescription()));
+            ScoreRuns(scored);
         }
 
         /// <summary>The batter is safe at 1st on an error by the fielding team, and nobody is out.</summary>
@@ -177,8 +224,8 @@
             ScoreRuns(bases.AdvanceOnError(batter));
         }
 
-        /// <summary>OutKind is null for a strikeout.</summary>
-        private void RecordOut(Batter batter, AtBatResult result, OutKind? outKind)
+        /// <summary>OutKind is null for a strikeout, the only out where the pitch can get away.</summary>
+        private void RecordOut(Batter batter, AtBatResult result, OutKind? outKind, bool gotAway)
         {
             int? forceBase = result == AtBatResult.FORCEOUT
                 ? Probability.GetForceBase(inning.outs, bases.ForcedRunnerCount)
@@ -206,6 +253,10 @@
                     AtBatResult.FORCEOUT => bases.AdvanceOnForceOut(batter, forceBase!.Value),
                     _ => bases.AdvanceOnOut(kind),
                 });
+            }
+            else if (gotAway)
+            {
+                MoveRunnersUp(onBalk: false);
             }
         }
 
