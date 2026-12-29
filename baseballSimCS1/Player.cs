@@ -6,10 +6,16 @@
         public Side Side { get; }
         public Position Position { get; private set; }
 
-        public Player(int playerNumber, Side side)
+        // Every player has both, because positions are assigned at random after the roster is made.
+        public BattingRatings Batting { get; }
+        public PitchingRatings Pitching { get; }
+
+        public Player(int playerNumber, Side side, BattingRatings batting, PitchingRatings pitching)
         {
             PlayerNumber = playerNumber;
             Side = side;
+            Batting = batting;
+            Pitching = pitching;
         }
 
         public void AssignPosition(Position position)

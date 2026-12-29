@@ -67,14 +67,11 @@
         // change with the count, but using that wouldn't move the totals (docs/probability-sources.md).
         private const double hitPct = 32.4;
 
-        // Relative weights: they don't have to add up to 100.
-        private static readonly (HitType Type, double Weight)[] hitTypeWeights =
-        {
-            (HitType.SINGLE, 64.6),
-            (HitType.DOUBLE, 19.7),
-            (HitType.TRIPLE, 1.7),
-            (HitType.HOMERUN, 14.0),
-        };
+        // Hit types, rolled in this order: home runs (of all hits), doubles and triples together (of the
+        // other hits), then triples (of doubles and triples).
+        private const double homeRunPct = 14.0;
+        private const double extraBasesPct = 24.8;
+        private const double triplePct = 7.9;
 
         // Chance that a runner tries for one base more than the batter took, if that base is open.
         private const double firstToThirdOnSinglePct = 36.6;
@@ -122,11 +119,34 @@
         private const double secondToThirdOnGroundPct = 68.7;
         private const double thirdToHomeOnGroundPct = 58.4;
 
-        public static bool IsSwing(Count count) => Chance(RatesOn(count).Swing);
+        // How far ratings move the rates above: the change in log odds for a rating one standard deviation
+        // above average. Measured from how much real players differ (docs/probability-sources.md). Log odds
+        // keep every rate between 0 and 100, and let the batter's and pitcher's changes simply add up.
+        private const double contactOnContact = 0.309;
+        private const double contactOnFairBall = 0.071;
+        private const double powerOnHit = 0.058;
+        private const double powerOnExtraBases = 0.109;
+        private const double powerOnHomeRun = 0.486;
+        private const double eyeOnSwing = -0.212;
+        private const double eyeOnCalledStrike = 0.089;
+        private const double stuffOnContact = -0.220;
+        private const double stuffOnFairBall = -0.076;
+        private const double stuffOnHit = -0.017;
+        private const double controlOnSwing = 0.064;
+        private const double controlOnCalledStrike = 0.086;
+        private const double controlOnHitByPitch = -0.110;
 
-        public static bool MadeContact(Count count) => Chance(RatesOn(count).Contact);
+        public static bool IsSwing(Count count, Matchup matchup) =>
+            Chance(Adjust(RatesOn(count).Swing,
+                (matchup.Batting.Eye, eyeOnSwing), (matchup.Pitching.Control, controlOnSwing)));
 
-        public static bool IsFairBall(Count count) => Chance(RatesOn(count).FairBall);
+        public static bool MadeContact(Count count, Matchup matchup) =>
+            Chance(Adjust(RatesOn(count).Contact,
+                (matchup.Batting.Contact, contactOnContact), (matchup.Pitching.Stuff, stuffOnContact)));
+
+        public static bool IsFairBall(Count count, Matchup matchup) =>
+            Chance(Adjust(RatesOn(count).FairBall,
+                (matchup.Batting.Contact, contactOnFairBall), (matchup.Pitching.Stuff, stuffOnFairBall)));
 
         /// <summary>Rolled before each pitch, for a runner whose next base is open.</summary>
         public static bool TriesToSteal(int targetBase) => targetBase switch
@@ -154,30 +174,33 @@
         /// <summary>Rolled before each pitch with runners on.</summary>
         public static bool IsBalk() => Chance(balkPct);
 
-        public static bool IsHit() => Chance(hitPct);
+        public static bool IsHit(Matchup matchup) =>
+            Chance(Adjust(hitPct, (matchup.Batting.Power, powerOnHit), (matchup.Pitching.Stuff, stuffOnHit)));
 
         /// <summary>Whether a ball in play that isn't a hit is an error instead of an out.</summary>
         public static bool IsError() => Chance(errorPct);
 
-        public static bool IsHitByPitch(Count count) => Chance(RatesOn(count).HitByPitch);
+        public static bool IsHitByPitch(Count count, Matchup matchup) =>
+            Chance(Adjust(RatesOn(count).HitByPitch, (matchup.Pitching.Control, controlOnHitByPitch)));
 
-        public static bool IsCalledStrike(Count count) => Chance(RatesOn(count).CalledStrike);
+        public static bool IsCalledStrike(Count count, Matchup matchup) =>
+            Chance(Adjust(RatesOn(count).CalledStrike,
+                (matchup.Batting.Eye, eyeOnCalledStrike), (matchup.Pitching.Control, controlOnCalledStrike)));
 
-        /// <summary>One roll against the cumulative weights.</summary>
-        public static HitType GetHitType()
+        /// <summary>Checks for a home run, then for extra bases, then for a triple.</summary>
+        public static HitType GetHitType(Matchup matchup)
         {
-            double roll = Rng.Random.NextDouble() * hitTypeWeights.Sum(w => w.Weight);
-            foreach ((HitType type, double weight) in hitTypeWeights)
+            if (Chance(Adjust(homeRunPct, (matchup.Batting.Power, powerOnHomeRun))))
             {
-                if (roll < weight)
-                {
-                    return type;
-                }
-                roll -= weight;
+                return HitType.HOMERUN;
             }
 
-            // Only reachable if rounding leaves the roll a hair past the last weight.
-            return hitTypeWeights[^1].Type;
+            if (!Chance(Adjust(extraBasesPct, (matchup.Batting.Power, powerOnExtraBases))))
+            {
+                return HitType.SINGLE;
+            }
+
+            return Chance(triplePct) ? HitType.TRIPLE : HitType.DOUBLE;
         }
 
         public static bool IsThrownOut() => Chance(thrownOutPct);
@@ -263,6 +286,27 @@
         };
 
         private static PitchRates RatesOn(Count count) => pitchRates[count.Balls, count.Strikes];
+
+        /// <summary>
+        /// Moves a base rate, in percent, by each rating's effect on its log odds. The base rate is the
+        /// average over all players, not the rate for an average one, so it is first moved a little away
+        /// from 50%: varied ratings pull the average back towards 50% by about as much.
+        /// </summary>
+        private static double Adjust(double basePct, params ReadOnlySpan<(int Rating, double Effect)> effects)
+        {
+            double rate = basePct / 100;
+            double change = 0;
+            double variance = 0;
+            foreach ((int rating, double effect) in effects)
+            {
+                change += effect * Rating.Deviations(rating);
+                variance += effect * effect;
+            }
+            change += variance * (rate - 0.5);
+
+            double odds = rate / (1 - rate) * Math.Exp(change);
+            return 100 * odds / (1 + odds);
+        }
 
         private static bool Chance(double percent) => Rng.Random.NextDouble() * 100 < percent;
     }

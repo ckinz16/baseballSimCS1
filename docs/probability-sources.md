@@ -181,6 +181,63 @@ Sim results are from 20,000 games from seed 1:
 The length of extra innings now matches MLB. The gap that remains is that more games are tied after nine innings,
 which the runner can't change.
 
+## Player ratings
+
+Added in BBCS-13. Batters have contact, power and eye; pitchers have stuff and control. Each is from 20 to 80, rolled
+from a bell curve with an average of 50 and a standard deviation (SD) of 10. Ratings move the rates in this file, which
+stay the averages over all players.
+
+The effects come from how much real players differ, 2023-2025, counted by `python3 tools/player_spread.py`. "Spread" is
+the SD between players, in log odds. "Effect" is what one SD of the rating (10 points) does in the sim.
+
+| Rate | Batters' spread | Batter effect | Pitchers' spread | Pitcher effect |
+| --- | ---: | ---: | ---: | ---: |
+| Swing | 0.212 | eye **-0.212** | 0.107 | control **+0.064** |
+| Contact | 0.309 | contact **+0.309** | 0.220 | stuff **-0.220** |
+| Fair ball | 0.131 | contact **+0.071** | 0.129 | stuff **-0.076** |
+| Hit by pitch | 0.620 | none | 0.406 | control **-0.110** |
+| Called strike | 0.164 | eye **+0.089** | 0.136 | control **+0.086** |
+| Hit (of fair balls) | 0.109 | power **+0.058** | 0.064 | stuff **-0.017** |
+| Home run (of hits) | 0.486 | power **+0.486** | 0.205 | none |
+| Double or triple (of other hits) | 0.168 | power **+0.109** | 0.138 | none |
+
+- **Contact, power, eye and stuff** each have one main rate (contact, home run, swing and contact) and get its full
+  spread. On another rate they get its spread times its correlation with the main one. For example, batters' hit rate
+  and home run rate correlate at 0.53, and 0.53 x 0.109 = 0.058.
+- **Control** is about walks, which no single rate decides, so it uses each rate's correlation with walks per plate
+  appearance: -0.60 for swings, -0.63 for called strikes and 0.27 for hit by pitch.
+- **Log odds** keep every rate between 0 and 100%, and let the batter's and pitcher's effects add up.
+- **Averages**: varied players pull an average towards 50%, so `Probability.Adjust` first moves the base rate away
+  from 50% by about as much.
+
+How the spread is measured: each player is compared with the league on the same counts, one season at a time, and
+players count by how much they played. Every player's plate appearances are split into two halves, and only what shows
+up in both counts, so luck cancels out. A plate appearance with two pitchers goes to the last one.
+
+What one rating does with the others at 50 (250,000 plate appearances each, so the last digit is rough):
+
+| | K% at 40 / 50 / 60 | BB% at 40 / 50 / 60 | HR% at 40 / 50 / 60 |
+| --- | ---: | ---: | ---: |
+| Contact | 27.9 / 22.0 / 17.3 | 8.5 / 8.2 / 7.8 | 2.6 / 2.9 / 3.1 |
+| Power | 22.0 / 22.1 / 22.0 | 8.1 / 8.0 / 8.2 | 1.8 / 2.9 / 4.5 |
+| Eye | 21.4 / 21.9 / 23.0 | 6.0 / 8.2 / 10.6 | 3.0 / 2.9 / 2.7 |
+| Stuff | 18.4 / 22.0 / 26.4 | 7.8 / 8.2 / 8.3 | 3.1 / 2.9 / 2.7 |
+| Control | 21.3 / 22.1 / 22.7 | 9.6 / 8.0 / 6.8 | 2.9 / 2.9 / 2.9 |
+
+Nothing sets the spread of results per plate appearance directly, so it is a check on the whole. In log odds:
+
+| | Batters, MLB | Batters, sim | Pitchers, MLB | Pitchers, sim |
+| --- | ---: | ---: | ---: | ---: |
+| Strikeouts | 0.323 | 0.30 | 0.248 | 0.24 |
+| Walks | 0.338 | 0.30 | 0.250 | 0.20 |
+| Home runs | 0.434 | 0.48 | 0.196 | 0.08 |
+
+The sim simplifies three things:
+
+- Ratings are independent. In MLB power hitters make less contact (their correlation is -0.58).
+- Pitchers barely differ in home runs. Neither stuff nor control goes with them, so it would take a third rating.
+- Ratings change only the pitch and the hit. Steals, errors, extra bases and kinds of out are the same for everyone.
+
 ## Pitch rates by count
 
 The sim uses these five rates, rounded, for a pitch thrown on each count. The denominators are the same as in the
@@ -226,7 +283,7 @@ rests on only 839 balls in play.) The hit rate itself mostly stays between 31% a
 **It doesn't matter for the totals.** The sim now puts balls in play on about the same mix of counts as MLB, so the
 differences average out. A trial that looked these up by count as well gave the same runs (3.74) and nearly the same
 hits (8.45 against 8.46) over 100,000 games. It would only matter for something that looks at single counts, or that
-changes how often players reach each count, as player ratings might.
+changes how often players reach each count. Player ratings do that a little, but this trial was before they were added.
 
 ## How each is measured
 
@@ -280,16 +337,16 @@ The denominators match the sim's, which is why some differ from published figure
 
 Targets are per team, from the same games. Sim results are from `-- 1 5000 --averages`.
 
-| Total | MLB 2023 | MLB 2024 | MLB 2025 | **Target** | Sim, old rates | Sim, one set of real rates | Sim, real rates by count | Sim, runners advance on outs | Sim, errors | Sim, steals | Sim, wild pitches and balks | Sim, automatic runner |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Runs/game | 4.62 | 4.39 | 4.45 | **4.49** | 3.82 | 3.46 | 3.73 | 4.06 | 4.23 | 4.25 | 4.37 | 4.41 |
-| Hits/game | 8.40 | 8.20 | 8.26 | **8.29** | 8.64 | 7.70 | 8.46 | 8.46 | 8.55 | 8.47 | 8.45 | 8.37 |
-| K% | 22.7 | 22.6 | 22.2 | **22.5** | 22.6 | 27.1 | 22.6 | 22.5 | 22.6 | 22.5 | 22.6 | 22.7 |
-| BB% | 8.6 | 8.2 | 8.4 | **8.4** | 8.7 | 9.9 | 8.2 | 8.2 | 8.1 | 8.1 | 8.2 | 8.2 |
-| HBP% | 1.15 | 1.11 | 1.05 | **1.1** | 1.1 | 1.0 | 1.1 | 1.1 | 1.1 | 1.1 | 1.1 | 1.1 |
+| Total | MLB 2023 | MLB 2024 | MLB 2025 | **Target** | Sim, old rates | Sim, one set of real rates | Sim, real rates by count | Sim, runners advance on outs | Sim, errors | Sim, steals | Sim, wild pitches and balks | Sim, automatic runner | Sim, player ratings |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Runs/game | 4.62 | 4.39 | 4.45 | **4.49** | 3.82 | 3.46 | 3.73 | 4.06 | 4.23 | 4.25 | 4.37 | 4.41 | 4.40 |
+| Hits/game | 8.40 | 8.20 | 8.26 | **8.29** | 8.64 | 7.70 | 8.46 | 8.46 | 8.55 | 8.47 | 8.45 | 8.37 | 8.34 |
+| K% | 22.7 | 22.6 | 22.2 | **22.5** | 22.6 | 27.1 | 22.6 | 22.5 | 22.6 | 22.5 | 22.6 | 22.7 | 22.7 |
+| BB% | 8.6 | 8.2 | 8.4 | **8.4** | 8.7 | 9.9 | 8.2 | 8.2 | 8.1 | 8.1 | 8.2 | 8.2 | 8.4 |
+| HBP% | 1.15 | 1.11 | 1.05 | **1.1** | 1.1 | 1.0 | 1.1 | 1.1 | 1.1 | 1.1 | 1.1 | 1.1 | 1.1 |
 
 **Strikeouts and walks** match. BB% includes intentional walks, which the sim doesn't have; without them the target
-is 8.1, and the sim gives 8.1 over 100,000 games. With one set of rates for every count (BBCS-20) strikeouts and
+is 8.1, and the sim gave 8.1 over 100,000 games before player ratings and gives 8.4 with them. With one set of rates for every count (BBCS-20) strikeouts and
 walks were both too high, because real batters swing more, and pitchers throw fewer called strikes, with two strikes.
 
 **Hits** are slightly high because the sim's games are longer, not because batters hit better: hits per plate
@@ -310,3 +367,7 @@ score directly, and the rest comes from runners being in better positions. Hits 
 
 The automatic runner (BBCS-26) adds 0.05 runs a game over 100,000 games, from 4.32 to 4.37. Extra half-innings score
 more, 0.99 runs against 0.43, but there are fewer of them. Hits drop from 8.45 to 8.37, because games are shorter.
+
+Player ratings (BBCS-13) barely move the totals over 100,000 games: runs go from 4.37 to 4.39, hits from 8.37 to 8.33,
+K% from 22.6 to 22.8 and BB% from 8.1 to 8.4. The base rates by count already include real players' differences, such as
+two-strike counts having more hitters who strike out, and ratings add some of that a second time.
