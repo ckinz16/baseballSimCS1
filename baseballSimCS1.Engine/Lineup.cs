@@ -1,6 +1,6 @@
 namespace baseballSimCS1
 {
-    internal class Lineup
+    public class Lineup
     {
         private readonly List<Player> starters;
         private readonly List<Batter> batters;
@@ -11,7 +11,7 @@ namespace baseballSimCS1
         public Side Side => Roster.Side;
         public IReadOnlyList<Batter> Batters => batters;
 
-        public Lineup(Roster roster)
+        internal Lineup(Roster roster)
         {
             Roster = roster;
             starters = AssignPositions(roster.GetStarters());
@@ -19,13 +19,13 @@ namespace baseballSimCS1
             Pitcher = GetPitcher();
         }
 
-        public Batter BatterDueUp => batters[currentBatter];
+        internal Batter BatterDueUp => batters[currentBatter];
 
         /// <summary>The player one spot ahead in the order; the 9th batter if the 1st is due up.</summary>
-        public Batter BatterBeforeDueUp => batters[(currentBatter + batters.Count - 1) % batters.Count];
+        internal Batter BatterBeforeDueUp => batters[(currentBatter + batters.Count - 1) % batters.Count];
 
         /// <summary>Moves the order along, once the batter due up has finished an at-bat.</summary>
-        public void MoveToNextBatter()
+        internal void MoveToNextBatter()
         {
             currentBatter = (currentBatter + 1) % batters.Count;
         }

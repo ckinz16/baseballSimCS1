@@ -1,6 +1,6 @@
 namespace baseballSimCS1
 {
-    internal enum Position
+    public enum Position
     {
         PITCHER,
         CATCHER,

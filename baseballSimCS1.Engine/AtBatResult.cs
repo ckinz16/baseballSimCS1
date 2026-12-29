@@ -1,6 +1,6 @@
 namespace baseballSimCS1
 {
-    internal enum AtBatResult
+    public enum AtBatResult
     {
         SINGLE,
         DOUBLE,

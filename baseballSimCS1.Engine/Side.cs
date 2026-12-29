@@ -1,6 +1,6 @@
 namespace baseballSimCS1
 {
-    internal enum Side
+    public enum Side
     {
         HOME,
         AWAY,
