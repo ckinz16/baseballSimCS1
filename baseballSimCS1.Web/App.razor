@@ -1,0 +1,72 @@
+<main>
+    <h1>Baseball Sim</h1>
+
+    <form @onsubmit="PlayBall">
+        <label for="seed">Seed (optional)</label>
+        <div class="controls">
+            <input id="seed" @bind="seedText" inputmode="numeric" autocomplete="off" placeholder="Random"
+                   aria-describedby="seed-help" aria-invalid="@(seedError is null ? null : "true")" />
+            <button type="submit">Play ball</button>
+        </div>
+        @if (seedError is null)
+        {
+            <p id="seed-help" class="help">The same seed always plays the same game.</p>
+        }
+        else
+        {
+            <p id="seed-help" class="error" role="alert">@seedError</p>
+        }
+    </form>
+
+    @if (log is not null && boxScore is not null)
+    {
+        <section>
+            <p class="result" role="status">@log.Result</p>
+            <LineScore BoxScore="boxScore" AwayName="@log.AwayName" HomeName="@log.HomeName" />
+        </section>
+
+        <section>
+            <h2>Play-by-play</h2>
+            @foreach (string lineup in log.Lineups)
+            {
+                <p class="lineup">@lineup</p>
+            }
+            @foreach (HalfInning halfInning in log.HalfInnings)
+            {
+                <h3>@halfInning.Title</h3>
+                @foreach (LogLine line in halfInning.Lines)
+                {
+                    <p class="@line.CssClass">@line.Text</p>
+                }
+            }
+        </section>
+    }
+</main>
+
+@code {
+    private string? seedText;
+    private string? seedError;
+    private GameLog? log;
+    private BoxScore? boxScore;
+
+    private void PlayBall()
+    {
+        seedError = null;
+        int seed;
+        if (string.IsNullOrWhiteSpace(seedText))
+        {
+            seed = Random.Shared.Next();
+        }
+        else if (!int.TryParse(seedText.Trim(), out seed))
+        {
+            seedError = $"Enter a whole number from {int.MinValue} to {int.MaxValue}, or leave it blank for a random game.";
+            return;
+        }
+
+        // Seed before creating the Game, because its constructor already rolls the players.
+        Rng.Init(seed);
+        GameLog newLog = new();
+        boxScore = new Game(newLog.Add).Simulate();
+        log = newLog;
+    }
+}
