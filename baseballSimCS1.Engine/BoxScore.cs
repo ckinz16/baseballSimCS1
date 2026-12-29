@@ -1,12 +1,12 @@
 namespace baseballSimCS1
 {
-    internal class BoxScore
+    public class BoxScore
     {
         public TeamStats Away { get; } = new();
         public TeamStats Home { get; } = new();
     }
 
-    internal class TeamStats
+    public class TeamStats
     {
         // One entry per half-inning this team has batted in.
         private readonly List<int> runsByInning = new();
@@ -22,22 +22,22 @@ namespace baseballSimCS1
         /// <summary>Errors this team made in the field. The other stats are from its own at-bats.</summary>
         public int Errors { get; private set; }
 
-        public void StartInning()
+        internal void StartInning()
         {
             runsByInning.Add(0);
         }
 
-        public void AddRun()
+        internal void AddRun()
         {
             runsByInning[^1]++;
         }
 
-        public void AddError()
+        internal void AddError()
         {
             Errors++;
         }
 
-        public void AddAtBat(AtBatResult result)
+        internal void AddAtBat(AtBatResult result)
         {
             PlateAppearances++;
             switch (result)

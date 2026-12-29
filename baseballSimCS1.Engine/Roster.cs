@@ -1,6 +1,6 @@
 ﻿namespace baseballSimCS1
 {
-    internal class Roster
+    public class Roster
     {
         private readonly List<Player> players;
         private readonly List<int> takenPlayerNumbers = new();
@@ -8,7 +8,7 @@
         public string TeamName { get; }
         public Side Side { get; }
 
-        public Roster(string teamName, Side side)
+        internal Roster(string teamName, Side side)
         {
             TeamName = teamName;
             Side = side;
@@ -40,7 +40,7 @@
             return number;
         }
 
-        public List<Player> GetStarters()
+        internal List<Player> GetStarters()
         {
             return players.Take(10).ToList();
         }

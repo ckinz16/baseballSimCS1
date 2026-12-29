@@ -7,17 +7,17 @@ namespace baseballSimCS1
     /// <param name="Contact">Swings and misses less.</param>
     /// <param name="Power">More home runs and other extra-base hits, and more hits on balls in play.</param>
     /// <param name="Eye">Swings less, so walks more.</param>
-    internal record BattingRatings(int Contact, int Power, int Eye)
+    public record BattingRatings(int Contact, int Power, int Eye)
     {
-        public static BattingRatings CreateRandom() => new(Rating.Roll(), Rating.Roll(), Rating.Roll());
+        internal static BattingRatings CreateRandom() => new(Rating.Roll(), Rating.Roll(), Rating.Roll());
     }
 
     /// <summary>How good a pitcher is, on the same scale as <see cref="BattingRatings"/>.</summary>
     /// <param name="Stuff">Harder to hit: more swings and misses, and weaker contact.</param>
     /// <param name="Control">More strikes, so fewer walks, and fewer batters hit.</param>
-    internal record PitchingRatings(int Stuff, int Control)
+    public record PitchingRatings(int Stuff, int Control)
     {
-        public static PitchingRatings CreateRandom() => new(Rating.Roll(), Rating.Roll());
+        internal static PitchingRatings CreateRandom() => new(Rating.Roll(), Rating.Roll());
     }
 
     /// <summary>The ratings that decide an at-bat.</summary>

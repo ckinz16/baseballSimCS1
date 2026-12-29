@@ -3,7 +3,7 @@ namespace baseballSimCS1
     /// <summary>What one pitch did. HitType is set only when Type is HIT.</summary>
     internal record PitchResult(PitchType Type, HitType? HitType = null);
 
-    internal enum PitchType
+    public enum PitchType
     {
         BALL,
         CALLEDSTRIKE,

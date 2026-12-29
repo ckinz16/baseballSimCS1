@@ -4,7 +4,7 @@
     /// Simulates one game. It prints nothing: pass onEvent to follow the play-by-play,
     /// or leave it out and use the box score that Simulate returns.
     /// </summary>
-    internal class Game
+    public class Game
     {
         private const int RegulationInnings = 9;
 

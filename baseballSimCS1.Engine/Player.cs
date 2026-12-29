@@ -1,6 +1,6 @@
 ﻿namespace baseballSimCS1
 {
-    internal class Player
+    public class Player
     {
         public int PlayerNumber { get; }
         public Side Side { get; }
@@ -10,7 +10,7 @@
         public BattingRatings Batting { get; }
         public PitchingRatings Pitching { get; }
 
-        public Player(int playerNumber, Side side, BattingRatings batting, PitchingRatings pitching)
+        internal Player(int playerNumber, Side side, BattingRatings batting, PitchingRatings pitching)
         {
             PlayerNumber = playerNumber;
             Side = side;
@@ -18,7 +18,7 @@
             Pitching = pitching;
         }
 
-        public void AssignPosition(Position position)
+        internal void AssignPosition(Position position)
         {
             Position = position;
         }
@@ -38,7 +38,7 @@
             _ => position.ToString(),
         };
 
-        public static IReadOnlyDictionary<int, Position> PositionsByNumber { get; } = new Dictionary<int, Position>
+        internal static IReadOnlyDictionary<int, Position> PositionsByNumber { get; } = new Dictionary<int, Position>
         {
             {1, Position.PITCHER},
             {2, Position.CATCHER},
