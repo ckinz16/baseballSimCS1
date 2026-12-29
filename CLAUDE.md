@@ -19,11 +19,14 @@ A C# console baseball simulator. Work is tracked in Jira project **BBCS** (site 
 
 ## Build and run
 
-- Two projects, both targeting .NET 10 (CI uses `actions/setup-dotnet` with 10.0.x):
+- Three projects, all targeting .NET 10 (CI uses `actions/setup-dotnet` with 10.0.x):
   - `baseballSimCS1.Engine/baseballSimCS1.Engine.csproj`: the simulation, as a class library with no console dependency. Only what other apps need is `public`.
   - `baseballSimCS1/baseballSimCS1.csproj`: the console app, which references the engine.
+  - `baseballSimCS1.Web/baseballSimCS1.Web.csproj`: the Blazor WebAssembly page, which runs the engine in the browser.
 - Run: `dotnet run --project baseballSimCS1/baseballSimCS1.csproj -- [seed] [games]`, or set `SIM_SEED` / `SIM_GAMES`. Game *i* uses seed `seed + i`, so output is deterministic for a given seed.
+- Run the web page locally: `dotnet run --project baseballSimCS1.Web/baseballSimCS1.Web.csproj`, then open http://localhost:5198. A seed plays the same game there as in the console.
+- `.github/workflows/pages.yml` builds the web page on every push and deploys `master` to https://ckinz16.github.io/baseballSimCS1/.
 - Add `--averages` to play the games silently and print only runs/game, hits/game, K%, BB% and HBP%, e.g. `-- 1 5000 --averages`.
-- `Game` never writes to the console. It emits `GameEvent`s, the engine's `PlayByPlayText` turns them into wording any app can use, and `ConsolePrinter` lays that out for the console.
+- `Game` never writes to the console. It emits `GameEvent`s, the engine's `PlayByPlayText` turns them into wording any app can use, and `ConsolePrinter` lays that out for the console and `GameLog` for the web page.
 - With only a newer SDK installed, set `DOTNET_ROLL_FORWARD=Major` to run the net10.0 build.
 - For a change that shouldn't alter behavior, compare the output for the same seeds before and after; it should be byte-identical.

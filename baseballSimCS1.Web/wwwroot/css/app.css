@@ -1,0 +1,184 @@
+:root {
+    color-scheme: light dark;
+    --background: light-dark(#ffffff, #15191d);
+    --text: light-dark(#1c2329, #e6e9ec);
+    --muted: light-dark(#5a6670, #9ba7b1);
+    --border: light-dark(#cfd6dc, #3a444d);
+    --accent: light-dark(#1d6b3c, #2c8550);
+    --run: light-dark(#1d6b3c, #6fcf97);
+    --error: light-dark(#b3261e, #ff8a80);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font: 1rem/1.45 system-ui, sans-serif;
+}
+
+main {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+}
+
+h2 {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1.2rem;
+}
+
+/* Stays in view, so the inning and score are visible while scrolling through its at-bats. */
+h3 {
+    position: sticky;
+    top: 0;
+    margin: 1.25rem 0 0;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+    font-size: 1rem;
+}
+
+.controls {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.25rem 0;
+}
+
+/* 1rem text keeps iOS from zooming in when the field is tapped. */
+input,
+button {
+    min-height: 2.75rem;
+    border-radius: 0.4rem;
+    font: inherit;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: inherit;
+}
+
+button {
+    padding: 0 1.25rem;
+    border: 0;
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.help,
+.lineup,
+.pitch {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.error {
+    color: var(--error);
+    font-size: 0.9rem;
+}
+
+.result {
+    margin: 1.25rem 0 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* A long extra-inning game scrolls inside its own box instead of widening the page. */
+.line-score {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+    padding: 0.3rem 0.4rem;
+    text-align: center;
+}
+
+thead th {
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 400;
+}
+
+tbody th {
+    padding-left: 0;
+    text-align: left;
+}
+
+.total {
+    border-left: 1px solid var(--border);
+    font-weight: 700;
+}
+
+abbr {
+    text-decoration: none;
+}
+
+.at-bat {
+    margin-top: 0.75rem;
+}
+
+.pitch {
+    padding-left: 2rem;
+}
+
+.outcome,
+.run {
+    padding-left: 1rem;
+    font-weight: 600;
+}
+
+.run {
+    color: var(--run);
+}
+
+.loading {
+    padding: 1rem;
+}
+
+.loading::after {
+    content: " " var(--blazor-load-percentage-text, "");
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* Blazor shows this after an unhandled error. */
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    inset: auto 0 0;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+    background: var(--background);
+    color: var(--error);
+}

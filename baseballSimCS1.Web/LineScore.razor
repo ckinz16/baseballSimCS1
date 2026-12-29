@@ -1,0 +1,42 @@
+@* Runs per inning plus R, H and E. X marks a half-inning the home team didn't need to bat. *@
+<div class="line-score">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col"><span class="visually-hidden">Team</span></th>
+                @for (int i = 1; i <= Innings; i++)
+                {
+                    <th scope="col">@i</th>
+                }
+                <th scope="col" class="total"><abbr title="Runs">R</abbr></th>
+                <th scope="col"><abbr title="Hits">H</abbr></th>
+                <th scope="col"><abbr title="Errors">E</abbr></th>
+            </tr>
+        </thead>
+        <tbody>
+            @Row(AwayName, BoxScore.Away)
+            @Row(HomeName, BoxScore.Home)
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public BoxScore BoxScore { get; set; } = null!;
+    [Parameter, EditorRequired] public string AwayName { get; set; } = "";
+    [Parameter, EditorRequired] public string HomeName { get; set; } = "";
+
+    // The away team bats in every inning.
+    private int Innings => BoxScore.Away.RunsByInning.Count;
+
+    private RenderFragment Row(string name, TeamStats team) =>
+        @<tr>
+            <th scope="row">@name</th>
+            @for (int i = 0; i < Innings; i++)
+            {
+                <td>@(i < team.RunsByInning.Count ? team.RunsByInning[i].ToString() : "X")</td>
+            }
+            <td class="total">@team.Runs</td>
+            <td>@team.Hits</td>
+            <td>@team.Errors</td>
+        </tr>;
+}
