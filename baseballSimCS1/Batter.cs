@@ -2,17 +2,14 @@ namespace baseballSimCS1
 {
     internal class Batter
     {
-        public int spotInLineup;
-        public bool homeTeam;
-        public bool awayTeam;
-        public Player player;
+        public Player Player { get; }
+        public int SpotInLineup { get; }
+        public Side Side => Player.Side;
 
-        public Batter(Player player, int spotInLineup, bool homeTeam)
+        public Batter(Player player, int spotInLineup)
         {
-            this.player = player;
-            this.spotInLineup = spotInLineup;
-            this.homeTeam = homeTeam;
-            awayTeam = !homeTeam;
+            Player = player;
+            SpotInLineup = spotInLineup;
         }
     }
 }

@@ -14,8 +14,8 @@ namespace baseballSimCS1
             switch (gameEvent)
             {
                 case GameStarted e:
-                    awayName = e.Away.roster.teamName;
-                    homeName = e.Home.roster.teamName;
+                    awayName = e.Away.Roster.TeamName;
+                    homeName = e.Home.Roster.TeamName;
                     Console.WriteLine($"{awayName} at {homeName}");
                     Console.WriteLine(GetLineupStr(e.Away));
                     Console.WriteLine(GetLineupStr(e.Home));
@@ -27,12 +27,12 @@ namespace baseballSimCS1
                     break;
 
                 case AutomaticRunnerPlaced e:
-                    Console.WriteLine($"#{e.Runner.player.playerNumber} starts the inning on 2nd");
+                    Console.WriteLine($"#{e.Runner.Player.PlayerNumber} starts the inning on 2nd");
                     break;
 
                 case AtBatStarted e:
                     // e.g. "#4 SS vs. P #17 | Runner on 1st, 1 out"
-                    Console.WriteLine($"{GetPlayerStr(e.Batter.player)} vs. P #{e.Pitcher.player.playerNumber} | {e.BasesDescription}, {GetOutsStr(e.Outs)}");
+                    Console.WriteLine($"{GetPlayerStr(e.Batter.Player)} vs. P #{e.Pitcher.Player.PlayerNumber} | {e.BasesDescription}, {GetOutsStr(e.Outs)}");
                     break;
 
                 case PitchThrown e:
@@ -48,15 +48,15 @@ namespace baseballSimCS1
                     break;
 
                 case RunScored e:
-                    Console.WriteLine($"  * RUN: #{e.Runner.player.playerNumber} scores. {GetScoreStr(e.AwayScore, e.HomeScore)}");
+                    Console.WriteLine($"  * RUN: #{e.Runner.Player.PlayerNumber} scores. {GetScoreStr(e.AwayScore, e.HomeScore)}");
                     break;
 
                 case RunnerThrownOut e:
-                    Console.WriteLine($"  #{e.Runner.player.playerNumber} thrown out at {GetBaseStr(e.Base)}, {GetOutsStr(e.Outs)}");
+                    Console.WriteLine($"  #{e.Runner.Player.PlayerNumber} thrown out at {GetBaseStr(e.Base)}, {GetOutsStr(e.Outs)}");
                     break;
 
                 case StealAttempted e:
-                    Console.WriteLine($"  #{e.Runner.player.playerNumber} "
+                    Console.WriteLine($"  #{e.Runner.Player.PlayerNumber} "
                         + (e.Safe ? $"steals {GetBaseStr(e.Base)}" : $"caught stealing {GetBaseStr(e.Base)}, {GetOutsStr(e.Outs)}"));
                     break;
 
@@ -115,13 +115,13 @@ namespace baseballSimCS1
         /// <summary>One line, in batting order: "Away lineup: #4 SS, #31 1B, ...; P #81"</summary>
         private static string GetLineupStr(Lineup lineup)
         {
-            string order = string.Join(", ", lineup.batters.Select(b => GetPlayerStr(b.player)));
-            return $"{lineup.roster.teamName} lineup: {order}; P #{lineup.pitcher.player.playerNumber}";
+            string order = string.Join(", ", lineup.Batters.Select(b => GetPlayerStr(b.Player)));
+            return $"{lineup.Roster.TeamName} lineup: {order}; P #{lineup.Pitcher.Player.PlayerNumber}";
         }
 
         private static string GetPlayerStr(Player player)
         {
-            return $"#{player.playerNumber} {Player.GetPositionAbbr(player.position)}";
+            return $"#{player.PlayerNumber} {Player.GetPositionAbbr(player.Position)}";
         }
 
         private static string GetPitchStr(PitchType type) => type switch

@@ -2,35 +2,35 @@
 {
     internal class AtBat
     {
-        public readonly Batter batter;
-        public readonly Pitcher pitcher;
-        public readonly Count count = new();
+        public Batter Batter { get; }
+        public Pitcher Pitcher { get; }
+        public Count Count { get; } = new();
 
         public AtBat(Batter batter, Pitcher pitcher)
         {
-            this.batter = batter;
-            this.pitcher = pitcher;
+            Batter = batter;
+            Pitcher = pitcher;
         }
 
         /// <summary>Throws one pitch and says what happened. Game applies the result.</summary>
         public PitchResult Pitch()
         {
-            if (!Probability.IsSwing(count))
+            if (!Probability.IsSwing(Count))
             {
-                if (Probability.IsHitByPitch(count))
+                if (Probability.IsHitByPitch(Count))
                 {
                     return new(PitchType.HITBYPITCH);
                 }
 
-                return new(Probability.IsCalledStrike(count) ? PitchType.CALLEDSTRIKE : PitchType.BALL);
+                return new(Probability.IsCalledStrike(Count) ? PitchType.CALLEDSTRIKE : PitchType.BALL);
             }
 
-            if (!Probability.MadeContact(count))
+            if (!Probability.MadeContact(Count))
             {
                 return new(PitchType.SWINGINGSTRIKE);
             }
 
-            if (!Probability.IsFairBall(count))
+            if (!Probability.IsFairBall(Count))
             {
                 return new(PitchType.FOUL);
             }

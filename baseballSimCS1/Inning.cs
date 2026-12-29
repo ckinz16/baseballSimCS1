@@ -2,6 +2,11 @@
 {
     internal class Inning
     {
-        public int outs = 0;
+        public int Outs { get; private set; }
+
+        public void AddOuts(int count)
+        {
+            Outs += count;
+        }
     }
 }

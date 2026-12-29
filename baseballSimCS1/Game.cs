@@ -30,8 +30,8 @@
             seed = Rng.Seed;
 
             // Team names are shown in every score line and the line score.
-            Roster homeTeamRoster = new("Home", true);
-            Roster awayTeamRoster = new("Away", false);
+            Roster homeTeamRoster = new("Home", Side.HOME);
+            Roster awayTeamRoster = new("Away", Side.AWAY);
             homeTeam = new Lineup(homeTeamRoster);
             awayTeam = new Lineup(awayTeamRoster);
         }
@@ -64,8 +64,8 @@
         {
             Lineup batting = topInning ? awayTeam : homeTeam;
             Lineup fielding = topInning ? homeTeam : awayTeam;
-            AtBat ab = new(batting.BatterDueUp, fielding.pitcher);
-            Emit(new AtBatStarted(ab.batter, ab.pitcher, bases.GetDescription(), inning.outs));
+            AtBat ab = new(batting.BatterDueUp, fielding.Pitcher);
+            Emit(new AtBatStarted(ab.Batter, ab.Pitcher, bases.GetDescription(), inning.Outs));
 
             bool atBatOver = false;
             while (!atBatOver)
@@ -73,7 +73,7 @@
                 if (bases.TrySteal() is StealAttempt steal)
                 {
                     RecordSteal(steal);
-                    if (inning.outs == 3)
+                    if (inning.Outs == 3)
                     {
                         // Not a finished at-bat: the same batter leads off the team's next inning.
                         EndHalfInning();
@@ -101,22 +101,22 @@
             switch (pitch.Type)
             {
                 case PitchType.BALL:
-                    if (ab.count.AddBall()) result = AtBatResult.WALK;
+                    if (ab.Count.AddBall()) result = AtBatResult.WALK;
                     break;
                 case PitchType.CALLEDSTRIKE:
-                    if (ab.count.AddStrike()) result = AtBatResult.STRIKEOUTLOOKING;
+                    if (ab.Count.AddStrike()) result = AtBatResult.STRIKEOUTLOOKING;
                     break;
                 case PitchType.SWINGINGSTRIKE:
-                    if (ab.count.AddStrike()) result = AtBatResult.STRIKEOUTSWINGING;
+                    if (ab.Count.AddStrike()) result = AtBatResult.STRIKEOUTSWINGING;
                     break;
                 case PitchType.FOUL:
-                    ab.count.AddFoul();
+                    ab.Count.AddFoul();
                     break;
                 case PitchType.HITBYPITCH:
                     result = AtBatResult.HITBYPITCH;
                     break;
                 case PitchType.OUTINPLAY:
-                    (result, outKind) = Probability.GetInPlayOut(inning.outs, bases.RunnerCount, bases.RunnerOnFirst);
+                    (result, outKind) = Probability.GetInPlayOut(inning.Outs, bases.RunnerCount, bases.RunnerOnFirst);
                     break;
                 case PitchType.ERROR:
                     result = AtBatResult.REACHEDONERROR;
@@ -128,7 +128,7 @@
                     throw new ArgumentOutOfRangeException(nameof(pitch), pitch, null);
             }
 
-            Emit(new PitchThrown(pitch.Type, ab.count.balls, ab.count.strikes, result != null));
+            Emit(new PitchThrown(pitch.Type, ab.Count.Balls, ab.Count.Strikes, result != null));
 
             bool gotAway = PitchGetsAway(pitch.Type, result);
 
@@ -143,19 +143,19 @@
 
             if (pitch.HitType is HitType hitType)
             {
-                RecordHit(ab.batter, hitType);
+                RecordHit(ab.Batter, hitType);
             }
             else if (result is AtBatResult.WALK or AtBatResult.HITBYPITCH)
             {
-                RecordFreeBase(ab.batter, result.Value, gotAway);
+                RecordFreeBase(ab.Batter, result.Value, gotAway);
             }
             else if (result == AtBatResult.REACHEDONERROR)
             {
-                RecordError(ab.batter);
+                RecordError(ab.Batter);
             }
             else
             {
-                RecordOut(ab.batter, result.Value, outKind, gotAway);
+                RecordOut(ab.Batter, result.Value, outKind, gotAway);
             }
             return true;
         }
@@ -167,7 +167,7 @@
         private bool PitchGetsAway(PitchType type, AtBatResult? result)
         {
             bool isUnhit = type is PitchType.BALL or PitchType.CALLEDSTRIKE or PitchType.SWINGINGSTRIKE;
-            bool isThirdOut = inning.outs == 2
+            bool isThirdOut = inning.Outs == 2
                 && result is AtBatResult.STRIKEOUTLOOKING or AtBatResult.STRIKEOUTSWINGING;
             return isUnhit && !isThirdOut && bases.RunnerCount > 0
                 && Probability.PitchGetsAway(type, bases.RunnerOnThird);
@@ -189,9 +189,9 @@
             // A walk-off run ends the game before the throw matters.
             if (!gameIsOver && advance.ThrownOut is (Batter runner, int targetBase))
             {
-                inning.outs++;
-                Emit(new RunnerThrownOut(runner, targetBase, inning.outs));
-                if (inning.outs == 3)
+                inning.AddOuts(1);
+                Emit(new RunnerThrownOut(runner, targetBase, inning.Outs));
+                if (inning.Outs == 3)
                 {
                     EndHalfInning();
                 }
@@ -230,20 +230,20 @@
         private void RecordOut(Batter batter, AtBatResult result, OutKind? outKind, bool gotAway)
         {
             int? forceBase = result == AtBatResult.FORCEOUT
-                ? Probability.GetForceBase(inning.outs, bases.ForcedRunnerCount)
+                ? Probability.GetForceBase(inning.Outs, bases.ForcedRunnerCount)
                 : null;
 
-            inning.outs += result switch
+            inning.AddOuts(result switch
             {
                 AtBatResult.DOUBLEPLAY => 2,
                 AtBatResult.TRIPLEPLAY => 3,
                 _ => 1,
-            };
+            });
             RecordAtBat(batter, result, outKind, forceBase);
 
             // Runners move only when the inning goes on: the third out here is always the batter
             // before reaching 1st, a force out or a double play, so no run scores on it.
-            if (inning.outs == 3)
+            if (inning.Outs == 3)
             {
                 EndHalfInning();
             }
@@ -266,15 +266,15 @@
         {
             if (!steal.Safe)
             {
-                inning.outs++;
+                inning.AddOuts(1);
             }
-            Emit(new StealAttempted(steal.Runner, steal.Base, steal.Safe, inning.outs));
+            Emit(new StealAttempted(steal.Runner, steal.Base, steal.Safe, inning.Outs));
         }
 
         private void RecordAtBat(Batter batter, AtBatResult result, OutKind? outKind = null, int? forceBase = null)
         {
             BattingStats.AddAtBat(result);
-            Emit(new AtBatEnded(batter, result, inning.outs, outKind, forceBase));
+            Emit(new AtBatEnded(batter, result, inning.Outs, outKind, forceBase));
         }
 
         /// <summary>Scores every runner who came home on a play, then checks once for a walk-off.</summary>
@@ -354,13 +354,13 @@
 
                 // Home Team wins
                 (
-                    ((topInning && inning.outs == 3) || !topInning) &&
+                    ((topInning && inning.Outs == 3) || !topInning) &&
                     HomeScore > AwayScore
                 )
                 ||
                 // Away Team wins
                 (
-                    inningNum >= RegulationInnings && !topInning && inning.outs == 3 && AwayScore > HomeScore
+                    inningNum >= RegulationInnings && !topInning && inning.Outs == 3 && AwayScore > HomeScore
                 );
         }
 

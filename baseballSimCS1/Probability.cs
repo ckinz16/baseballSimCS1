@@ -262,7 +262,7 @@
             _ => throw new ArgumentOutOfRangeException(nameof(startBase), (kind, startBase), null),
         };
 
-        private static PitchRates RatesOn(Count count) => pitchRates[count.balls, count.strikes];
+        private static PitchRates RatesOn(Count count) => pitchRates[count.Balls, count.Strikes];
 
         private static bool Chance(double percent) => Rng.Random.NextDouble() * 100 < percent;
     }

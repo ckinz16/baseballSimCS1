@@ -2,11 +2,11 @@ namespace baseballSimCS1
 {
     internal class Pitcher
     {
-        public Player player;
+        public Player Player { get; }
+
         public Pitcher(Player player)
         {
-            this.player = player;
+            Player = player;
         }
-
     }
 }

@@ -2,31 +2,19 @@
 {
     internal class Player
     {
-        public int playerNumber;
-        public bool homeTeam;
-        public bool awayTeam;
-        public Position position;
+        public int PlayerNumber { get; }
+        public Side Side { get; }
+        public Position Position { get; private set; }
 
-        public Player(int playerNumber, bool homeTeam)
+        public Player(int playerNumber, Side side)
         {
-            this.playerNumber = playerNumber;
-            this.homeTeam = homeTeam;
-            awayTeam = !homeTeam;
+            PlayerNumber = playerNumber;
+            Side = side;
         }
 
-
-        public enum Position
+        public void AssignPosition(Position position)
         {
-            PITCHER,
-            CATCHER,
-            FIRSTBASE,
-            SECONDBASE,
-            THIRDBASE,
-            SHORTSTOP,
-            LEFTFIELD,
-            CENTERFIELD,
-            RIGHTFIELD,
-            DESIGNATEDHITTER,
+            Position = position;
         }
 
         public static string GetPositionAbbr(Position position) => position switch
@@ -44,7 +32,7 @@
             _ => position.ToString(),
         };
 
-        public static Dictionary<int, Position> posNumToPosTypeDict = new()
+        public static IReadOnlyDictionary<int, Position> PositionsByNumber { get; } = new Dictionary<int, Position>
         {
             {1, Position.PITCHER},
             {2, Position.CATCHER},

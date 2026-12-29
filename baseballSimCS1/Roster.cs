@@ -2,33 +2,31 @@
 {
     internal class Roster
     {
-        public string teamName;
-        public bool homeTeam;
-        public bool awayTeam;
-        public List<Player> players;
-        private readonly List<int> takenPlayerNumbers;
+        private readonly List<Player> players;
+        private readonly List<int> takenPlayerNumbers = new();
 
-        public Roster(string teamName, bool homeTeam)
+        public string TeamName { get; }
+        public Side Side { get; }
+
+        public Roster(string teamName, Side side)
         {
-            this.teamName = teamName;
-            this.homeTeam = homeTeam;
-            awayTeam = !homeTeam;
-            takenPlayerNumbers = new();
+            TeamName = teamName;
+            Side = side;
             players = CreatePlayers();
         }
 
-        public List<Player> CreatePlayers()
+        private List<Player> CreatePlayers()
         {
             List<Player> players = new();
             for (int i = 0; i < 25; i++)
             {
-                players.Add(new Player(GetPlayerNumber(), homeTeam));
+                players.Add(new Player(GetPlayerNumber(), Side));
             }
             return players;
         }
 
         /// <summary>A random number from 0 to 100 that nobody on this team has yet.</summary>
-        public int GetPlayerNumber()
+        private int GetPlayerNumber()
         {
             int number;
             do
