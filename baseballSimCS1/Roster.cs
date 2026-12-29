@@ -20,7 +20,8 @@
             List<Player> players = new();
             for (int i = 0; i < 25; i++)
             {
-                players.Add(new Player(GetPlayerNumber(), Side));
+                players.Add(new Player(
+                    GetPlayerNumber(), Side, BattingRatings.CreateRandom(), PitchingRatings.CreateRandom()));
             }
             return players;
         }
